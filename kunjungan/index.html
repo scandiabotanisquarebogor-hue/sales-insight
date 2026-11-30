@@ -151,6 +151,32 @@ textarea{min-height:120px;resize:vertical;font-size:15px}
 <style id="gutterCss">
 html{scrollbar-gutter:stable;overflow-y:scroll}
 </style>
+<style id="themeV2">
+:root{--bg:#F4F1EA;--cd:#FFFFFF;--tx:#1B2A24;--mu:#5E6B64;--ac:#4F5D56;--ln:#E2DDD0;--btn:#4F5D56;--bar:#4F5D56;--soft:#E6EAE7;--hero:#4F5D56;--inbg:#FBFAF7;--sh:0 1px 2px rgba(20,40,30,.05)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#131715;--cd:#1D2320;--tx:#ECEFEA;--mu:#A3AFA8;--ac:#B4C7BB;--ln:#2F3833;--btn:#55655D;--bar:#8FB09F;--soft:#27302C;--hero:#2E3834;--inbg:#161B18;--sh:none}}
+:root[data-theme="dark"]{--bg:#131715;--cd:#1D2320;--tx:#ECEFEA;--mu:#A3AFA8;--ac:#B4C7BB;--ln:#2F3833;--btn:#55655D;--bar:#8FB09F;--soft:#27302C;--hero:#2E3834;--inbg:#161B18;--sh:none}
+.c,.k,.card,.box,.sec{border-radius:16px;box-shadow:var(--sh)}
+nav{border-radius:16px}
+nav button{border-radius:12px;font-weight:500}
+nav button.on,nav button[aria-selected="true"]{background:var(--soft);color:var(--ac);font-weight:600}
+input,select,textarea{border-radius:12px}
+.pr,.b.pr,.lsw button.on,.lang button.on{background:var(--btn);border-color:var(--btn);color:#FFFFFF}
+.br i,.vx i,.dr .bar,.bar-fill{background:var(--bar)}
+#lg{background:linear-gradient(180deg,var(--hero) 0,var(--hero) 36vh,var(--bg) 36vh)}
+.lc{max-width:380px;padding:32px 28px;border-radius:22px;box-shadow:0 12px 36px rgba(20,40,30,.14);gap:12px}
+.lc input{border-radius:12px;padding:12px 14px;background:var(--inbg)}
+.lc h1{font-size:24px;margin:4px 0 0}
+</style>
+<style id="mpResCss">
+.mpRes{margin-top:16px;background:var(--cd);border:1px solid var(--ln);border-radius:18px;padding:18px}
+.mpResHead{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+.mpResHead h3{margin:0;font-size:17px}
+.mpBadge{background:var(--soft);color:var(--ac);border-radius:99px;padding:5px 12px;font-size:13px;font-weight:600;white-space:nowrap}
+.mpItem{display:flex;justify-content:space-between;gap:12px;padding:12px 14px;border:1px solid var(--ln);border-radius:14px;background:var(--bg);margin-top:10px}
+.mpItem b{display:block;font-size:15px}
+.mpItem .mu{font-size:13px;margin-top:3px;overflow-wrap:anywhere}
+.mpDate{align-self:flex-start;border:1px solid var(--ac);color:var(--ac);background:var(--soft);border-radius:99px;padding:6px 11px;font-size:12px;font-weight:600;white-space:nowrap}
+</style>
 </head><body>
 <div class="w">
   <div class="hd">
@@ -241,6 +267,7 @@ html{scrollbar-gutter:stable;overflow-y:scroll}
             </div>
           </div>
           <div id="mpMap" class="mpMap"></div>
+          <div class="mpRes"><div class="mpResHead"><div><h3 id="mpResTtl">Daftar Hasil Kunjungan</h3><p class="mu" id="mpResSub" style="margin:4px 0 0"></p></div><span class="mpBadge" id="mpResN"></span></div><div id="mpResSel" style="margin-top:10px"></div><div id="mpResList"></div></div>
         </div>
       </div>
     </section>
@@ -421,12 +448,40 @@ var MPT={
  en:{ttl:'Sales Activity Map',masukKj:'Add visit',cocok:'housing estates matched',kataPh:'Keyword (separate with /)',lblSales:'Sales',lblBulan:'Month',lblWil:'Area',korTtl:'Build coordinates',count:'points',terang:'Light',gelap:'Dark',sales:'All sales',bulan:'All months',kor:'Build coordinates',l0:'Not visited yet',l1:'1–2 visits',l2:'3–5 visits',l3:'6+ visits',kunjungan:'visits',kota:'City',kec:'District',
      nokey:'Google Maps key is not set. Admin: add GMAPS_KEY in Apps Script Script Properties.',konfirm:'Build coordinates for Bogor housing estates without a point? It may take several runs.',selesai:'Coordinates done.',proses:'Processing',titik:'points',pilihBulan:'Pick month',semuaKota:'All cities',semuaKec:'All districts',gelap:'Dark',terang:'Light'}
 };
-var MP={ready:false,loading:false,map:null,markers:[],iw:null,list:[]};
+var MP={ready:false,loading:false,map:null,markers:[],iw:null,list:[],sel:'',selName:''};
 var KJ_PRE=null;
+Object.assign(MPT.id,{hasilTtl:'Daftar Hasil Kunjungan',hasilSub:'Klik titik di peta untuk melihat hasil kunjungan perumahan tersebut.',hasilN:'hasil',semuaHasil:'Tampilkan semua',hasilKosong:'Belum ada hasil kunjungan untuk filter ini.'});
+Object.assign(MPT.en,{hasilTtl:'Visit Results',hasilSub:'Click a point on the map to see that housing estate\u2019s visits.',hasilN:'results',semuaHasil:'Show all',hasilKosong:'No visit results for this filter.'});
+function mpHasilFilter(){
+  var sales=(document.getElementById('mpSales')||{}).value||'', bulan=(document.getElementById('mpBulan')||{}).value||'', fk=mpFilterKor();
+  return (HASIL||[]).filter(function(h){
+    if(sales && (h.sales||[]).indexOf(sales)<0) return false;
+    if(bulan && String(h.tgl).slice(0,7)!==bulan) return false;
+    if(fk.kota && h.kota!==fk.kota) return false;
+    if(fk.kec && h.kecamatan!==fk.kec) return false;
+    if(MP.sel && normTxt(h.perumahan)!==MP.sel) return false;
+    return true;
+  }).sort(function(a,b){return a.tgl<b.tgl?1:-1});
+}
+function mpRenderHasil(){
+  var box=document.getElementById('mpResList'); if(!box) return;
+  var list=mpHasilFilter();
+  document.getElementById('mpResTtl').textContent=mpT('hasilTtl');
+  document.getElementById('mpResSub').textContent=mpT('hasilSub');
+  document.getElementById('mpResN').textContent=list.length+' '+mpT('hasilN');
+  document.getElementById('mpResSel').innerHTML=MP.selName?'<button type="button" class="ib" onclick="mpClearSel()">'+mpEsc(mpT('semuaHasil'))+' · '+mpEsc(MP.selName)+' \u2715</button>':'';
+  box.innerHTML=list.length?list.map(function(h){
+    var nm=(h.perumahan&&h.perumahan!==NON_PRM)?h.perumahan:h.alamat, c=h.catatan?' \u2022 '+h.catatan.slice(0,90)+(h.catatan.length>90?'\u2026':''):'';
+    return '<div class="mpItem"><div style="min-width:0"><b>'+mpEsc(nm)+'</b><div class="mu">'+mpEsc((h.alamat||'')+c)+'</div></div><span class="mpDate">'+mpEsc(tglTxt(h.tgl))+'</span></div>';
+  }).join(''):'<p class="mu" style="margin:12px 0 0">'+mpEsc(mpT('hasilKosong'))+'</p>';
+}
+function mpClearSel(){ MP.sel=''; MP.selName=''; mpRenderHasil(); }
+window.mpClearSel=mpClearSel;
 function mpT(k){var L=(localStorage.getItem('si_lang')==='en')?'en':'id';return (MPT[L]&&MPT[L][k])||k}
 function mpStat(s){var el=document.getElementById('mpStat'); if(el) el.textContent=s}
 function mpEsc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 function mpLabels(){
+  try{mpRenderHasil()}catch(e){}
   var set=function(id,v){var e=document.getElementById(id); if(e) e.textContent=v};
   set('mpTtl',mpT('ttl'));set('mpBtnKor',mpT('kor'));set('mpKorTtl',mpT('korTtl'));
   set('mpLblSales',mpT('lblSales'));set('mpLblBulan',mpT('lblBulan'));set('mpLblWil',mpT('lblWil'));
@@ -492,6 +547,7 @@ function mpIsiSales(){
 }
 function mpOpen(){
   mpLabels(); mpIsiSales(); mpIsiKota(); mpHitung();
+  if(!HASIL && DATA) rpc('kunjunganHasil',[]).then(function(h){ HASIL=h; mpRenderHasil(); }).catch(function(){}); else mpRenderHasil();
   if(MP.ready){ mpMuat(); return; }
   if(MP.loading) return;
   MP.loading=true;
@@ -508,6 +564,7 @@ function mpInit(){
   mpMuat();
 }
 function mpMuat(){
+  mpRenderHasil();
   if(!MP.map) return;
   var sales=(document.getElementById('mpSales')||{}).value||'', bulan=(document.getElementById('mpBulan')||{}).value||'';
   var fk=mpFilterKor();
@@ -519,6 +576,7 @@ function mpMuat(){
         label:n?{text:String(n),color:n<=2?'#1d1d1b':'#fff',fontSize:'11px',fontWeight:'700'}:null});
       var idx=MP.list.push(t)-1;
       m.addListener('click',function(){
+        MP.sel=normTxt(t.p); MP.selName=t.p; mpRenderHasil();
         MP.iw.setContent('<div style="font:13px system-ui;color:#1d1d1b;min-width:180px"><b>'+mpEsc(t.p)+'</b><br>'+mpEsc(mpT('kota'))+': '+mpEsc(t.kota)+'<br>'+mpEsc(mpT('kec'))+': '+mpEsc(t.kec)+'<br>'+n+' '+mpEsc(mpT('kunjungan'))+'<br><button type="button" onclick="mpGoVisit('+idx+')" style="margin-top:8px;border:0;background:#f97316;color:#fff;border-radius:8px;padding:7px 12px;font:inherit;font-weight:600;cursor:pointer">'+mpEsc(mpT('masukKj'))+'</button></div>');
         MP.iw.open(MP.map,m);
       });
