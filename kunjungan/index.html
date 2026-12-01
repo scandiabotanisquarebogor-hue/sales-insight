@@ -177,6 +177,15 @@ input,select,textarea{border-radius:12px}
 .mpItem .mu{font-size:13px;margin-top:3px;overflow-wrap:anywhere}
 .mpDate{align-self:flex-start;border:1px solid var(--ac);color:var(--ac);background:var(--soft);border-radius:99px;padding:6px 11px;font-size:12px;font-weight:600;white-space:nowrap}
 </style>
+<style id="themeV3">
+:root{--ac:#3E4A44;--btn:#3E4A44;--bar:#3E4A44;--hero:#3E4A44}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--btn:#4A5A52;--hero:#26302C}}
+:root[data-theme="dark"]{--btn:#4A5A52;--hero:#26302C}
+.mpMap{height:clamp(320px,56vh,520px);min-height:0}
+@media (min-width:900px){.mpMap{height:clamp(420px,62vh,600px);min-height:0}}
+#mpResList{max-height:420px;overflow:auto;padding-right:4px}
+.mpPill{background:var(--btn);padding:3px 9px;border-radius:99px;box-shadow:0 2px 6px rgba(0,0,0,.25);white-space:nowrap}
+</style>
 </head><body>
 <div class="w">
   <div class="hd">
@@ -448,7 +457,7 @@ var MPT={
  en:{ttl:'Sales Activity Map',masukKj:'Add visit',cocok:'housing estates matched',kataPh:'Keyword (separate with /)',lblSales:'Sales',lblBulan:'Month',lblWil:'Area',korTtl:'Build coordinates',count:'points',terang:'Light',gelap:'Dark',sales:'All sales',bulan:'All months',kor:'Build coordinates',l0:'Not visited yet',l1:'1–2 visits',l2:'3–5 visits',l3:'6+ visits',kunjungan:'visits',kota:'City',kec:'District',
      nokey:'Google Maps key is not set. Admin: add GMAPS_KEY in Apps Script Script Properties.',konfirm:'Build coordinates for Bogor housing estates without a point? It may take several runs.',selesai:'Coordinates done.',proses:'Processing',titik:'points',pilihBulan:'Pick month',semuaKota:'All cities',semuaKec:'All districts',gelap:'Dark',terang:'Light'}
 };
-var MP={ready:false,loading:false,map:null,markers:[],iw:null,list:[],sel:'',selName:''};
+var MP={ready:false,loading:false,map:null,markers:[],pills:[],iw:null,list:[],sel:'',selName:''};
 var KJ_PRE=null;
 Object.assign(MPT.id,{hasilTtl:'Daftar Hasil Kunjungan',hasilSub:'Klik titik di peta untuk melihat hasil kunjungan perumahan tersebut.',hasilN:'hasil',semuaHasil:'Tampilkan semua',hasilKosong:'Belum ada hasil kunjungan untuk filter ini.'});
 Object.assign(MPT.en,{hasilTtl:'Visit Results',hasilSub:'Click a point on the map to see that housing estate\u2019s visits.',hasilN:'results',semuaHasil:'Show all',hasilKosong:'No visit results for this filter.'});
@@ -561,15 +570,17 @@ function mpInit(){
   MP.map=new google.maps.Map(document.getElementById('mpMap'),{center:{lat:-6.6,lng:106.8},zoom:11,mapTypeControl:false,streetViewControl:false});
   mpApplyTheme();
   MP.iw=new google.maps.InfoWindow();
+  MP.map.addListener('zoom_changed',mpPillVis);
   mpMuat();
 }
+function mpPillVis(){ if(!MP.map) return; var z=MP.map.getZoom()||0; MP.pills.forEach(function(p){ p.setMap(z>=12?MP.map:null); }); }
 function mpMuat(){
   mpRenderHasil();
   if(!MP.map) return;
   var sales=(document.getElementById('mpSales')||{}).value||'', bulan=(document.getElementById('mpBulan')||{}).value||'';
   var fk=mpFilterKor();
   rpc('kunjunganPeta',[sales,bulan,fk.kota,fk.kec]).then(function(d){
-    MP.markers.forEach(function(m){m.setMap(null)}); MP.markers=[];
+    MP.markers.forEach(function(m){m.setMap(null)}); MP.markers=[]; MP.pills.forEach(function(m){m.setMap(null)}); MP.pills=[]; MP.list=[];
     d.titik.forEach(function(t){
       var n=t.n, m=new google.maps.Marker({position:{lat:t.lat,lng:t.lng},map:MP.map,title:t.p,
         icon:{path:google.maps.SymbolPath.CIRCLE,scale:7+Math.min(n,8)*1.4,fillColor:mpWarna(n),fillOpacity:.92,strokeColor:'#fff',strokeWeight:1.5},
@@ -581,8 +592,10 @@ function mpMuat(){
         MP.iw.open(MP.map,m);
       });
       MP.markers.push(m);
+      if(n>0){ MP.pills.push(new google.maps.Marker({position:{lat:t.lat,lng:t.lng},map:MP.map,clickable:false,zIndex:5,icon:{path:google.maps.SymbolPath.CIRCLE,scale:0,labelOrigin:new google.maps.Point(0,-(12+Math.min(n,8)*1.4+12))},label:{text:t.p,className:'mpPill',color:'#FFFFFF',fontSize:'11px',fontWeight:'600'}})); }
     });
     if(MP.markers.length){ var b=new google.maps.LatLngBounds(); MP.markers.forEach(function(m){b.extend(m.getPosition())}); MP.map.fitBounds(b); if(MP.markers.length===1) MP.map.setZoom(15); }
+    mpPillVis();
     mpStat(d.titik.length+' '+mpT('count'));
     var cn=document.getElementById('mpCount'); if(cn) cn.textContent=d.titik.length+' '+mpT('count');
   }).catch(function(e){ mpStat(e.message); });
@@ -609,7 +622,7 @@ function mpBuatKor(){
     }).catch(function(e){ mpStat(e.message); btn.disabled=false; });
   })(0);
 }
-window.mpInit=mpInit; window.mpMuat=mpMuat; window.mpBuatKor=mpBuatKor; window.mpOpen=mpOpen; window.matchMedia('(min-width:900px)').addEventListener('change',function(e){ PS=e.matches?12:10; PG.db=0; PG.hs=0; if(DATA){ if(typeof renderDb==='function') renderDb(); if(HASIL&&typeof renderHs==='function') renderHs(); } });
+window.mpPillVis=mpPillVis; window.mpInit=mpInit; window.mpMuat=mpMuat; window.mpBuatKor=mpBuatKor; window.mpOpen=mpOpen; window.matchMedia('(min-width:900px)').addEventListener('change',function(e){ PS=e.matches?12:10; PG.db=0; PG.hs=0; if(DATA){ if(typeof renderDb==='function') renderDb(); if(HASIL&&typeof renderHs==='function') renderHs(); } });
 window.mpIsiKec=mpIsiKec; window.mpHitung=mpHitung; window.mpSetTheme=mpSetTheme; window.mpGoVisit=mpGoVisit; window.mpMuat=mpMuat;
 function viewerOpen(u){
   var id=fileId(u); if(!id){ window.open(u,'_blank','noopener'); return; }
