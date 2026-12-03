@@ -186,6 +186,15 @@ input,select,textarea{border-radius:12px}
 #mpResList{max-height:420px;overflow:auto;padding-right:4px}
 .mpPill{background:var(--btn);padding:3px 9px;border-radius:99px;box-shadow:0 2px 6px rgba(0,0,0,.25);white-space:nowrap}
 </style>
+<style id="cbxCss">
+.cbx{position:relative}
+.cbx input{width:100%;box-sizing:border-box;padding-right:42px}
+.cbxArr{position:absolute;right:14px;top:50%;transform:translateY(-50%);pointer-events:none;color:var(--mu);display:flex}
+.cbxList{margin-top:6px;border:1px solid var(--ln);border-radius:14px;background:var(--cd);max-height:240px;overflow:auto}
+.cbxItem{display:block;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--ln);padding:11px 14px;color:var(--tx);font:inherit;font-size:14px;cursor:pointer}
+.cbxItem:last-child{border-bottom:0}
+.cbxItem:hover{background:var(--soft)}
+</style>
 </head><body>
 <div class="w">
   <div class="hd">
@@ -251,6 +260,8 @@ input,select,textarea{border-radius:12px}
               <select id="mpKota" onchange="mpIsiKec();mpMuat();mpHitung()"></select>
               <select id="mpKec" onchange="mpMuat();mpHitung()"></select>
             </div>
+          <label class="mpLbl" id="mpLblVis" for="mpVis">Tampilkan</label>
+          <select id="mpVis" onchange="mpMuat()"><option value="all">Semua koordinat</option><option value="visited">Sudah dikunjungi saja</option></select>
           </div>
           <div class="mpCard">
             <p class="mpLbl" id="mpKorTtl" style="margin-top:0">Buat koordinat</p>
@@ -475,6 +486,8 @@ function mpHasilFilter(){
 }
 Object.assign(MPT.id,{unmTtl:'Kunjungan belum terpetakan',unmSub:'Nama perumahan di kunjungan ini belum cocok dengan titik koordinat. Samakan namanya agar muncul di peta.',unmSamakan:'Samakan',unmKosong:'Semua kunjungan sudah terpetakan.',unmSaran:'Saran',unmOk:'kunjungan disamakan.',unmBukan:'Hanya Admin yang dapat menyamakan nama.'});
 Object.assign(MPT.en,{unmTtl:'Visits not on the map',unmSub:'The housing name on these visits does not match a map point. Align the name so it appears on the map.',unmSamakan:'Align',unmKosong:'All visits are on the map.',unmSaran:'Suggestion',unmOk:'visits aligned.',unmBukan:'Only Admin can align names.'});
+Object.assign(MPT.id,{lblVis:'Tampilkan',visAll:'Semua koordinat',visVisited:'Sudah dikunjungi saja'});
+Object.assign(MPT.en,{lblVis:'Show',visAll:'All points',visVisited:'Visited only'});
 Object.assign(I18N.id,{prHint:'Nama belum cocok dengan titik peta. Pilih dari saran agar tampil di peta.'});
 Object.assign(I18N.en,{prHint:'Name does not match a map point. Pick a suggestion so it appears on the map.'});
 function mpRenderUnm(list){
@@ -521,6 +534,7 @@ function mpLabels(){
   var set=function(id,v){var e=document.getElementById(id); if(e) e.textContent=v};
   set('mpTtl',mpT('ttl'));set('mpBtnKor',mpT('kor'));set('mpKorTtl',mpT('korTtl'));
   set('mpLblSales',mpT('lblSales'));set('mpLblBulan',mpT('lblBulan'));set('mpLblWil',mpT('lblWil'));
+  set('mpLblVis',mpT('lblVis'));var vo=document.querySelectorAll('#mpVis option'); if(vo[0]) vo[0].textContent=mpT('visAll'); if(vo[1]) vo[1].textContent=mpT('visVisited');
   set('mpL0',mpT('l0'));set('mpL1',mpT('l1'));set('mpL2',mpT('l2'));set('mpL3',mpT('l3'));
   var bl=document.getElementById('mpBulan'); if(bl) bl.placeholder=mpT('pilihBulan');
   var kp=document.getElementById('mpKata'); if(kp) kp.placeholder=mpT('kataPh');
@@ -609,7 +623,10 @@ function mpMuat(){
   rpc('kunjunganPeta',[sales,bulan,fk.kota,fk.kec]).then(function(d){
     mpRenderUnm(d.belumTerpeta||[]);
     MP.markers.forEach(function(m){m.setMap(null)}); MP.markers=[]; MP.pills.forEach(function(m){m.setMap(null)}); MP.pills=[]; MP.list=[];
+    var vis=(document.getElementById('mpVis')||{}).value||'all', shown=0;
     d.titik.forEach(function(t){
+      if(vis==='visited' && !(t.n>0)) return;
+      shown++;
       var n=t.n, m=new google.maps.Marker({position:{lat:t.lat,lng:t.lng},map:MP.map,title:t.p,
         icon:{path:google.maps.SymbolPath.CIRCLE,scale:7+Math.min(n,8)*1.4,fillColor:mpWarna(n),fillOpacity:.92,strokeColor:'#fff',strokeWeight:1.5},
         label:n?{text:String(n),color:n<=2?'#1d1d1b':'#fff',fontSize:'11px',fontWeight:'700'}:null});
@@ -624,8 +641,8 @@ function mpMuat(){
     });
     if(MP.markers.length){ var b=new google.maps.LatLngBounds(); MP.markers.forEach(function(m){b.extend(m.getPosition())}); MP.map.fitBounds(b); if(MP.markers.length===1) MP.map.setZoom(15); }
     mpPillVis();
-    mpStat(d.titik.length+' '+mpT('count'));
-    var cn=document.getElementById('mpCount'); if(cn) cn.textContent=d.titik.length+' '+mpT('count');
+    mpStat(shown+' '+mpT('count'));
+    var cn=document.getElementById('mpCount'); if(cn) cn.textContent=shown+' '+mpT('count');
   }).catch(function(e){ mpStat(e.message); });
 }
 function mpGoVisit(i){
@@ -972,7 +989,7 @@ function formHtml(P,a,edit){
   var html=''
     +'<div class="row"><div style="flex:1 1 160px"><p class="mu" style="margin:0 0 4px">'+E(T().cityLbl)+'</p><select id="'+P+'Ko"><option value="">'+E(T().allCity)+'</option>'+cities.map(function(c){return '<option value="'+E(c)+'"'+(c===kota?' selected':'')+'>'+E(c)+'</option>'}).join('')+'</select></div>'
     +'<div style="flex:1 1 160px"><p class="mu" style="margin:0 0 4px">'+E(T().kecLbl)+'</p><select id="'+P+'Kc"><option value="">'+E(T().allKec)+'</option>'+kecList.map(function(k){return '<option value="'+E(k)+'"'+(k===kec?' selected':'')+'>'+E(k)+'</option>'}).join('')+'</select></div></div>'
-    +'<div class="row"><div style="flex:1 1 100%"><p class="mu" style="margin:0 0 4px">'+E(T().perLbl)+'</p><input id="'+P+'Pr" list="'+P+'PrList" autocomplete="off" placeholder="'+E(T().perPh)+'" value="'+E(a.perumahan&&a.perumahan!==NON_PRM?a.perumahan:'')+'" oninput="prCek(\''+P+'\')" onblur="prCek(\''+P+'\')"><datalist id="'+P+'PrList">'+prOpsi()+'</datalist><p class="mu" id="'+P+'PrHint" style="margin:4px 0 0;font-size:12px;color:#B45309" hidden></p></div></div>'
+    +'<div class="row"><div style="flex:1 1 100%"><p class="mu" style="margin:0 0 4px">'+E(T().perLbl)+'</p><div class="cbx"><input id="'+P+'Pr" autocomplete="off" placeholder="'+E(T().perPh)+'" value="'+E(a.perumahan&&a.perumahan!==NON_PRM?a.perumahan:'')+'" oninput="prSugRender(\''+P+'\');prCek(\''+P+'\')" onfocus="prSugRender(\''+P+'\')" onblur="prSugHide(\''+P+'\')"><span class="cbxArr" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></span><div class="cbxList" id="'+P+'PrSug" hidden></div></div><p class="mu" id="'+P+'PrHint" style="margin:4px 0 0;font-size:12px;color:#B45309" hidden></p></div></div>'
     +'<div class="row"><div style="flex:1 1 100%"><p class="mu" style="margin:0 0 4px">'+E(T().addrLbl)+'</p><div style="display:flex;gap:8px"><input id="'+P+'Al" style="flex:1;min-width:0" placeholder="'+E(T().addrPh)+'" value="'+E(a.alamat||'')+'"><a class="ib" data-maps-from="'+P+'" href="'+E(mapsUrl(['',''].filter(Boolean)))+'" target="_blank" rel="noopener" title="'+E(T().mapsLbl)+'" aria-label="'+E(T().mapsLbl)+'" style="height:40px;display:inline-flex;align-items:center;gap:4px;text-decoration:none;padding:0 10px;white-space:nowrap">'+PIN+'<span>'+E(T().mapsLbl)+'</span></a></div></div></div>'
     +'<p class="mu" style="margin-top:8px">'+E(T().sekLbl)+'</p><input id="'+P+'Sk" placeholder="'+E(T().sekPh)+'" value="'+E(a.sektor||'')+'">'
     +'<p class="mu" style="margin-top:8px">'+E(T().tglLbl)+'</p><input type="date" id="'+P+'Tgl" value="'+E(a.tgl||todayIso())+'">'
@@ -1059,6 +1076,23 @@ function prOpsi(){
   ((DATA&&DATA.alamat)||[]).forEach(function(a){ var p=a.perumahan; if(p && p!==NON_PRM && !seen[p]){ seen[p]=1; out+='<option value="'+E(p)+'">'; } });
   return out;
 }
+function prSugRender(P){
+  var el=document.getElementById(P+'Pr'), box=document.getElementById(P+'PrSug'); if(!el||!box) return;
+  var q=normTxt(el.value), seen={}, items=[];
+  ((DATA&&DATA.alamat)||[]).forEach(function(a){ var p=a.perumahan; if(!p||p===NON_PRM||seen[p]) return; seen[p]=1; if(!q||normTxt(p).indexOf(q)>=0) items.push(p); });
+  items.sort(function(x,y){ var sx=normTxt(x).indexOf(q)===0?0:1, sy=normTxt(y).indexOf(q)===0?0:1; return (sx-sy)||(x<y?-1:1); });
+  items=items.slice(0,8);
+  if(!items.length){ box.hidden=true; box.innerHTML=''; return; }
+  box.innerHTML=items.map(function(p){ return '<button type="button" class="cbxItem" onmousedown="event.preventDefault();prSugPick(\''+P+'\',this.dataset.v)" data-v="'+E(p)+'">'+E(p)+'</button>'; }).join('');
+  box.hidden=false;
+}
+function prSugPick(P,v){
+  var el=document.getElementById(P+'Pr'), box=document.getElementById(P+'PrSug'); if(el){ el.value=v; }
+  if(box){ box.hidden=true; box.innerHTML=''; }
+  prCek(P);
+}
+function prSugHide(P){ var box=document.getElementById(P+'PrSug'); if(box) box.hidden=true; prCek(P); }
+window.prSugRender=prSugRender; window.prSugPick=prSugPick; window.prSugHide=prSugHide;
 function prCek(P){
   var el=document.getElementById(P+'Pr'), hint=document.getElementById(P+'PrHint'); if(!el||!hint) return;
   var v=normTxt(el.value); if(!v){ hint.hidden=true; return; }
