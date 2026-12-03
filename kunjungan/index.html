@@ -276,6 +276,7 @@ input,select,textarea{border-radius:12px}
             </div>
           </div>
           <div id="mpMap" class="mpMap"></div>
+          <div class="mpRes" id="mpUnmBox" hidden></div>
           <div class="mpRes"><div class="mpResHead"><div><h3 id="mpResTtl">Daftar Hasil Kunjungan</h3><p class="mu" id="mpResSub" style="margin:4px 0 0"></p></div><span class="mpBadge" id="mpResN"></span></div><div id="mpResSel" style="margin-top:10px"></div><div id="mpResList"></div></div>
         </div>
       </div>
@@ -472,6 +473,32 @@ function mpHasilFilter(){
     return true;
   }).sort(function(a,b){return a.tgl<b.tgl?1:-1});
 }
+Object.assign(MPT.id,{unmTtl:'Kunjungan belum terpetakan',unmSub:'Nama perumahan di kunjungan ini belum cocok dengan titik koordinat. Samakan namanya agar muncul di peta.',unmSamakan:'Samakan',unmKosong:'Semua kunjungan sudah terpetakan.',unmSaran:'Saran',unmOk:'kunjungan disamakan.',unmBukan:'Hanya Admin yang dapat menyamakan nama.'});
+Object.assign(MPT.en,{unmTtl:'Visits not on the map',unmSub:'The housing name on these visits does not match a map point. Align the name so it appears on the map.',unmSamakan:'Align',unmKosong:'All visits are on the map.',unmSaran:'Suggestion',unmOk:'visits aligned.',unmBukan:'Only Admin can align names.'});
+Object.assign(I18N.id,{prHint:'Nama belum cocok dengan titik peta. Pilih dari saran agar tampil di peta.'});
+Object.assign(I18N.en,{prHint:'Name does not match a map point. Pick a suggestion so it appears on the map.'});
+function mpRenderUnm(list){
+  var box=document.getElementById('mpUnmBox'); if(!box) return;
+  if(!list || !list.length){ box.hidden=true; box.innerHTML=''; return; }
+  var adm=!!(DATA&&DATA.admin);
+  box.hidden=false;
+  box.innerHTML='<div class="mpResHead"><div><h3>'+mpEsc(mpT('unmTtl'))+'</h3><p class="mu" style="margin:4px 0 0">'+mpEsc(mpT('unmSub'))+'</p></div><span class="mpBadge">'+list.length+'</span></div>'+
+    list.map(function(u,i){
+      var act=adm?'<div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap"><input id="mpUnmIn'+i+'" value="'+mpEsc(u.saran||'')+'" style="flex:1;min-width:0;padding:8px 10px;border:1px solid var(--ln);border-radius:10px;background:var(--bg);color:var(--tx)"><button type="button" class="ib" onclick="mpSamakan('+i+')">'+mpEsc(mpT('unmSamakan'))+'</button></div>':'<p class="mu" style="margin:6px 0 0;font-size:12px">'+mpEsc(mpT('unmBukan'))+'</p>';
+      return '<div class="mpItem" style="display:block"><div style="display:flex;justify-content:space-between;gap:10px"><div style="min-width:0"><b>'+mpEsc(u.p)+'</b><div class="mu" style="font-size:12px">'+mpEsc(u.kota)+' · '+mpEsc(u.kec)+'</div></div><span class="mpDate">'+u.n+'</span></div>'+(u.saran?'<div class="mu" style="font-size:12px;margin-top:4px">'+mpEsc(mpT('unmSaran'))+': <b>'+mpEsc(u.saran)+'</b></div>':'')+act+'</div>';
+    }).join('');
+  MP.unmList=list;
+}
+function mpSamakan(i){
+  var u=(MP.unmList||[])[i]; if(!u) return;
+  var ke=(document.getElementById('mpUnmIn'+i)||{}).value||''; ke=ke.trim(); if(!ke) return;
+  rpc('kunjunganSamakanPerumahan',[u.p,ke]).then(function(r){
+    toast(r.diubah+' '+mpT('unmOk'));
+    rpc('kunjunganHasil',[]).then(function(h){ HASIL=h; mpRenderHasil(); }).catch(function(){});
+    mpMuat();
+  }).catch(function(e){ toast(e.message,true); });
+}
+window.mpSamakan=mpSamakan;
 function mpRenderHasil(){
   var box=document.getElementById('mpResList'); if(!box) return;
   var list=mpHasilFilter();
@@ -580,6 +607,7 @@ function mpMuat(){
   var sales=(document.getElementById('mpSales')||{}).value||'', bulan=(document.getElementById('mpBulan')||{}).value||'';
   var fk=mpFilterKor();
   rpc('kunjunganPeta',[sales,bulan,fk.kota,fk.kec]).then(function(d){
+    mpRenderUnm(d.belumTerpeta||[]);
     MP.markers.forEach(function(m){m.setMap(null)}); MP.markers=[]; MP.pills.forEach(function(m){m.setMap(null)}); MP.pills=[]; MP.list=[];
     d.titik.forEach(function(t){
       var n=t.n, m=new google.maps.Marker({position:{lat:t.lat,lng:t.lng},map:MP.map,title:t.p,
@@ -622,7 +650,7 @@ function mpBuatKor(){
     }).catch(function(e){ mpStat(e.message); btn.disabled=false; });
   })(0);
 }
-window.mpPillVis=mpPillVis; window.mpInit=mpInit; window.mpMuat=mpMuat; window.mpBuatKor=mpBuatKor; window.mpOpen=mpOpen; window.matchMedia('(min-width:900px)').addEventListener('change',function(e){ PS=e.matches?12:10; PG.db=0; PG.hs=0; if(DATA){ if(typeof renderDb==='function') renderDb(); if(HASIL&&typeof renderHs==='function') renderHs(); } });
+window.prCek=prCek; window.mpPillVis=mpPillVis; window.mpInit=mpInit; window.mpMuat=mpMuat; window.mpBuatKor=mpBuatKor; window.mpOpen=mpOpen; window.matchMedia('(min-width:900px)').addEventListener('change',function(e){ PS=e.matches?12:10; PG.db=0; PG.hs=0; if(DATA){ if(typeof renderDb==='function') renderDb(); if(HASIL&&typeof renderHs==='function') renderHs(); } });
 window.mpIsiKec=mpIsiKec; window.mpHitung=mpHitung; window.mpSetTheme=mpSetTheme; window.mpGoVisit=mpGoVisit; window.mpMuat=mpMuat;
 function viewerOpen(u){
   var id=fileId(u); if(!id){ window.open(u,'_blank','noopener'); return; }
@@ -944,7 +972,7 @@ function formHtml(P,a,edit){
   var html=''
     +'<div class="row"><div style="flex:1 1 160px"><p class="mu" style="margin:0 0 4px">'+E(T().cityLbl)+'</p><select id="'+P+'Ko"><option value="">'+E(T().allCity)+'</option>'+cities.map(function(c){return '<option value="'+E(c)+'"'+(c===kota?' selected':'')+'>'+E(c)+'</option>'}).join('')+'</select></div>'
     +'<div style="flex:1 1 160px"><p class="mu" style="margin:0 0 4px">'+E(T().kecLbl)+'</p><select id="'+P+'Kc"><option value="">'+E(T().allKec)+'</option>'+kecList.map(function(k){return '<option value="'+E(k)+'"'+(k===kec?' selected':'')+'>'+E(k)+'</option>'}).join('')+'</select></div></div>'
-    +'<div class="row"><div style="flex:1 1 100%"><p class="mu" style="margin:0 0 4px">'+E(T().perLbl)+'</p><input id="'+P+'Pr" placeholder="'+E(T().perPh)+'" value="'+E(a.perumahan&&a.perumahan!==NON_PRM?a.perumahan:'')+'"></div></div>'
+    +'<div class="row"><div style="flex:1 1 100%"><p class="mu" style="margin:0 0 4px">'+E(T().perLbl)+'</p><input id="'+P+'Pr" list="'+P+'PrList" autocomplete="off" placeholder="'+E(T().perPh)+'" value="'+E(a.perumahan&&a.perumahan!==NON_PRM?a.perumahan:'')+'" oninput="prCek(\''+P+'\')" onblur="prCek(\''+P+'\')"><datalist id="'+P+'PrList">'+prOpsi()+'</datalist><p class="mu" id="'+P+'PrHint" style="margin:4px 0 0;font-size:12px;color:#B45309" hidden></p></div></div>'
     +'<div class="row"><div style="flex:1 1 100%"><p class="mu" style="margin:0 0 4px">'+E(T().addrLbl)+'</p><div style="display:flex;gap:8px"><input id="'+P+'Al" style="flex:1;min-width:0" placeholder="'+E(T().addrPh)+'" value="'+E(a.alamat||'')+'"><a class="ib" data-maps-from="'+P+'" href="'+E(mapsUrl(['',''].filter(Boolean)))+'" target="_blank" rel="noopener" title="'+E(T().mapsLbl)+'" aria-label="'+E(T().mapsLbl)+'" style="height:40px;display:inline-flex;align-items:center;gap:4px;text-decoration:none;padding:0 10px;white-space:nowrap">'+PIN+'<span>'+E(T().mapsLbl)+'</span></a></div></div></div>'
     +'<p class="mu" style="margin-top:8px">'+E(T().sekLbl)+'</p><input id="'+P+'Sk" placeholder="'+E(T().sekPh)+'" value="'+E(a.sektor||'')+'">'
     +'<p class="mu" style="margin-top:8px">'+E(T().tglLbl)+'</p><input type="date" id="'+P+'Tgl" value="'+E(a.tgl||todayIso())+'">'
@@ -1025,6 +1053,17 @@ function simpan(P){
     else { formMasuk(); toast(T().savedOne); }
     load(); if(TAB==='hs') loadHasil();
   }).catch(function(e){ msg.textContent=e.message; toast(e.message,true); }).then(function(){ btn.disabled=false; });
+}
+function prOpsi(){
+  var seen={}, out='';
+  ((DATA&&DATA.alamat)||[]).forEach(function(a){ var p=a.perumahan; if(p && p!==NON_PRM && !seen[p]){ seen[p]=1; out+='<option value="'+E(p)+'">'; } });
+  return out;
+}
+function prCek(P){
+  var el=document.getElementById(P+'Pr'), hint=document.getElementById(P+'PrHint'); if(!el||!hint) return;
+  var v=normTxt(el.value); if(!v){ hint.hidden=true; return; }
+  var ok=((DATA&&DATA.alamat)||[]).some(function(a){ return normTxt(a.perumahan)===v; });
+  hint.textContent=T().prHint; hint.hidden=ok;
 }
 function formMasuk(){
   if(!DATA) return;
