@@ -195,6 +195,17 @@ input,select,textarea{border-radius:12px}
 .cbxItem:last-child{border-bottom:0}
 .cbxItem:hover{background:var(--soft)}
 </style>
+<style id="cfmCss">
+.cfmK{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:center;justify-content:center;z-index:300;padding:16px}
+.cfmBox{background:var(--cd);color:var(--tx);border:1px solid var(--ln);border-radius:18px;max-width:340px;width:100%;box-sizing:border-box;padding:22px;box-shadow:0 12px 36px rgba(0,0,0,.25)}
+.cfmBox p{margin:0 0 18px;font-size:15px;line-height:1.5}
+.cfmBtns{display:flex;justify-content:flex-end;gap:8px}
+.cfmBtns button{border-radius:12px;padding:10px 16px;font:inherit;font-weight:600;cursor:pointer;border:1px solid var(--ln);background:var(--cd);color:var(--tx)}
+.cfmBtns .cfmYes{background:var(--btn);color:#FFFFFF;border-color:var(--btn)}
+.cbx.open .cbxArr{display:none}
+.mpIwClose{position:absolute;top:6px;right:6px;width:26px;height:26px;border:0;border-radius:99px;background:#eef0ed;color:#1d1d1b;font-size:16px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0}
+.mpIwBody{position:relative;padding:4px 26px 2px 0;min-width:180px;font:13px system-ui;color:#1d1d1b}
+</style>
 </head><body>
 <div class="w">
   <div class="hd">
@@ -488,8 +499,8 @@ Object.assign(MPT.id,{unmTtl:'Kunjungan belum terpetakan',unmSub:'Nama perumahan
 Object.assign(MPT.en,{unmTtl:'Visits not on the map',unmSub:'The housing name on these visits does not match a map point. Align the name so it appears on the map.',unmSamakan:'Align',unmKosong:'All visits are on the map.',unmSaran:'Suggestion',unmOk:'visits aligned.',unmBukan:'Only Admin can align names.'});
 Object.assign(MPT.id,{lblVis:'Tampilkan',visAll:'Semua koordinat',visVisited:'Sudah dikunjungi saja'});
 Object.assign(MPT.en,{lblVis:'Show',visAll:'All points',visVisited:'Visited only'});
-Object.assign(I18N.id,{prHint:'Nama belum cocok dengan titik peta. Pilih dari saran agar tampil di peta.'});
-Object.assign(I18N.en,{prHint:'Name does not match a map point. Pick a suggestion so it appears on the map.'});
+Object.assign(I18N.id,{prHint:'Belum ada di peta. Pilih saran, atau biarkan jika alamat baru.'});
+Object.assign(I18N.en,{prHint:'Not on the map yet. Pick a suggestion, or keep it for a new address.'});
 function mpRenderUnm(list){
   var box=document.getElementById('mpUnmBox'); if(!box) return;
   if(!list || !list.length){ box.hidden=true; box.innerHTML=''; return; }
@@ -511,7 +522,7 @@ function mpSamakan(i){
     mpMuat();
   }).catch(function(e){ toast(e.message,true); });
 }
-window.mpSamakan=mpSamakan;
+window.mpSamakan=mpSamakan; window.mpCloseIw=function(){ if(MP.iw) MP.iw.close(); };
 function mpRenderHasil(){
   var box=document.getElementById('mpResList'); if(!box) return;
   var list=mpHasilFilter();
@@ -610,7 +621,7 @@ function mpInit(){
   MP.ready=true;
   MP.map=new google.maps.Map(document.getElementById('mpMap'),{center:{lat:-6.6,lng:106.8},zoom:11,mapTypeControl:false,streetViewControl:false});
   mpApplyTheme();
-  MP.iw=new google.maps.InfoWindow();
+  MP.iw=new google.maps.InfoWindow({headerDisabled:true,pixelOffset:new google.maps.Size(0,-26)});
   MP.map.addListener('zoom_changed',mpPillVis);
   mpMuat();
 }
@@ -633,7 +644,7 @@ function mpMuat(){
       var idx=MP.list.push(t)-1;
       m.addListener('click',function(){
         MP.sel=normTxt(t.p); MP.selName=t.p; mpRenderHasil();
-        MP.iw.setContent('<div style="font:13px system-ui;color:#1d1d1b;min-width:180px"><b>'+mpEsc(t.p)+'</b><br>'+mpEsc(mpT('kota'))+': '+mpEsc(t.kota)+'<br>'+mpEsc(mpT('kec'))+': '+mpEsc(t.kec)+'<br>'+n+' '+mpEsc(mpT('kunjungan'))+'<br><button type="button" onclick="mpGoVisit('+idx+')" style="margin-top:8px;border:0;background:#f97316;color:#fff;border-radius:8px;padding:7px 12px;font:inherit;font-weight:600;cursor:pointer">'+mpEsc(mpT('masukKj'))+'</button></div>');
+        MP.iw.setContent('<div class="mpIwBody"><button type="button" class="mpIwClose" onclick="mpCloseIw()" aria-label="Close">\u2715</button><b>'+mpEsc(t.p)+'</b><br>'+mpEsc(mpT('kota'))+': '+mpEsc(t.kota)+'<br>'+mpEsc(mpT('kec'))+': '+mpEsc(t.kec)+'<br>'+n+' '+mpEsc(mpT('kunjungan'))+'<br><button type="button" onclick="mpGoVisit('+idx+')" style="margin-top:8px;border:0;background:#f97316;color:#fff;border-radius:8px;padding:7px 12px;font:inherit;font-weight:600;cursor:pointer">'+mpEsc(mpT('masukKj'))+'</button></div>');
         MP.iw.open(MP.map,m);
       });
       MP.markers.push(m);
@@ -654,9 +665,26 @@ function mpGoVisit(i){
   formMasuk();
   window.scrollTo(0,0);
 }
+var CFMK_T={id:{ok:'Oke',no:'Batal'},en:{ok:'OK',no:'Cancel'}};
+function askConfirmK(msg,yes){
+  var o=document.getElementById('cfmK');
+  if(!o){
+    o=document.createElement('div'); o.id='cfmK'; o.className='cfmK';
+    o.innerHTML='<div class="cfmBox"><p id="cfmKTxt"></p><div class="cfmBtns"><button type="button" id="cfmKNo"></button><button type="button" class="cfmYes" id="cfmKYes"></button></div></div>';
+    document.body.appendChild(o);
+    o.addEventListener('click',function(e){ if(e.target===o) o.style.display='none'; });
+  }
+  var L=(LANG==='en')?'en':'id';
+  document.getElementById('cfmKTxt').textContent=msg;
+  document.getElementById('cfmKNo').textContent=CFMK_T[L].no;
+  document.getElementById('cfmKYes').textContent=CFMK_T[L].ok;
+  o.style.display='flex';
+  document.getElementById('cfmKNo').onclick=function(){ o.style.display='none'; };
+  document.getElementById('cfmKYes').onclick=function(){ o.style.display='none'; yes(); };
+}
 function normTxt(s){ return String(s==null?'':s).toUpperCase().replace(/[.,;:()\\\/\\\-_]+/g,' ').replace(/\s+/g,' ').trim(); }
 function mpBuatKor(){
-  if(!confirm(mpT('konfirm'))) return;
+  askConfirmK(mpT('konfirm'),function(){
   var btn=document.getElementById('mpBtnKor'); btn.disabled=true;
   var f=mpFilterKor();
   (function loop(n){
@@ -666,7 +694,7 @@ function mpBuatKor(){
       mpStat(mpT('selesai')); btn.disabled=false; mpMuat();
     }).catch(function(e){ mpStat(e.message); btn.disabled=false; });
   })(0);
-}
+});}
 window.prCek=prCek; window.mpPillVis=mpPillVis; window.mpInit=mpInit; window.mpMuat=mpMuat; window.mpBuatKor=mpBuatKor; window.mpOpen=mpOpen; window.matchMedia('(min-width:900px)').addEventListener('change',function(e){ PS=e.matches?12:10; PG.db=0; PG.hs=0; if(DATA){ if(typeof renderDb==='function') renderDb(); if(HASIL&&typeof renderHs==='function') renderHs(); } });
 window.mpIsiKec=mpIsiKec; window.mpHitung=mpHitung; window.mpSetTheme=mpSetTheme; window.mpGoVisit=mpGoVisit; window.mpMuat=mpMuat;
 function viewerOpen(u){
@@ -934,13 +962,13 @@ function openEditAlamat(a){
   $('#sheet').hidden=false;
   document.getElementById('eaClose').onclick=closeSheet;
   document.getElementById('eaDel').onclick=function(){
-    if(!confirm(T().delAlamatConfirm)) return;
+    askConfirmK(T().delAlamatConfirm,function(){
     rpc('kunjunganHapusAlamat',[a.key]).then(function(){
       DATA.alamat=DATA.alamat.filter(function(x){return x.key!==a.key});
       closeSheet(); toast(T().delAlamatOk);
       buildDashFilters(); buildFilters(); buildHsFilters(); renderDash(); renderDb();
     }).catch(function(err){ document.getElementById('eaMsg').textContent=err.message; });
-  };
+  });};
   document.getElementById('eaSave').onclick=function(){
     var msg=document.getElementById('eaMsg'), btn=document.getElementById('eaSave');
     var data={alamat:document.getElementById('eaAl').value.trim(),kota:document.getElementById('eaKo').value.trim(),kecamatan:document.getElementById('eaKc').value.trim(),perumahan:document.getElementById('eaPr').value.trim(),sektor:document.getElementById('eaSk').value.trim()};
@@ -1078,20 +1106,22 @@ function prOpsi(){
 }
 function prSugRender(P){
   var el=document.getElementById(P+'Pr'), box=document.getElementById(P+'PrSug'); if(!el||!box) return;
+  var wrap=el.parentElement; if(wrap&&wrap.classList) wrap.classList.add('open');
   var q=normTxt(el.value), seen={}, items=[];
   ((DATA&&DATA.alamat)||[]).forEach(function(a){ var p=a.perumahan; if(!p||p===NON_PRM||seen[p]) return; seen[p]=1; if(!q||normTxt(p).indexOf(q)>=0) items.push(p); });
   items.sort(function(x,y){ var sx=normTxt(x).indexOf(q)===0?0:1, sy=normTxt(y).indexOf(q)===0?0:1; return (sx-sy)||(x<y?-1:1); });
   items=items.slice(0,8);
-  if(!items.length){ box.hidden=true; box.innerHTML=''; return; }
+  if(!items.length){ box.hidden=true; box.innerHTML=''; if(wrap&&wrap.classList) wrap.classList.remove('open'); return; }
   box.innerHTML=items.map(function(p){ return '<button type="button" class="cbxItem" onmousedown="event.preventDefault();prSugPick(\''+P+'\',this.dataset.v)" data-v="'+E(p)+'">'+E(p)+'</button>'; }).join('');
   box.hidden=false;
 }
 function prSugPick(P,v){
   var el=document.getElementById(P+'Pr'), box=document.getElementById(P+'PrSug'); if(el){ el.value=v; }
   if(box){ box.hidden=true; box.innerHTML=''; }
+  if(el&&el.parentElement) el.parentElement.classList.remove('open');
   prCek(P);
 }
-function prSugHide(P){ var box=document.getElementById(P+'PrSug'); if(box) box.hidden=true; prCek(P); }
+function prSugHide(P){ var box=document.getElementById(P+'PrSug'), el=document.getElementById(P+'Pr'); if(box) box.hidden=true; if(el&&el.parentElement) el.parentElement.classList.remove('open'); prCek(P); }
 window.prSugRender=prSugRender; window.prSugPick=prSugPick; window.prSugHide=prSugHide;
 function prCek(P){
   var el=document.getElementById(P+'Pr'), hint=document.getElementById(P+'PrHint'); if(!el||!hint) return;
@@ -1149,7 +1179,7 @@ $('#fCam').onchange=pilihFoto; $('#fGal').onchange=pilihFoto;
 // hapus foto yang sudah tersimpan (dari form edit)
 $('#scx').addEventListener('click',function(e){
   var b=e.target.closest('[data-foto-del]'); if(!b||!EDIT) return;
-  if(!confirm(T().photoDelConfirm)) return;
+  askConfirmK(T().photoDelConfirm,function(){
   var url=b.dataset.fotoDel;
   rpc('kunjunganHapusFoto',[EDIT.id,url]).then(function(){
     EDIT.foto=(EDIT.foto||[]).filter(function(x){return x!==url});
@@ -1158,7 +1188,7 @@ $('#scx').addEventListener('click',function(e){
     if(HASIL) HASIL.forEach(function(h){ if(h.id===EDIT.id) h.foto=EDIT.foto; });
     renderHs();
   }).catch(function(err){ toast(err.message,true); });
-});
+});});
 
 // ---------- Hasil kunjungan ----------
 function catatanHtml(h){
@@ -1199,12 +1229,12 @@ $('#listHs').addEventListener('click',function(e){
   if(ed){ var h=HASIL.filter(function(x){return x.id===ed.dataset.edit})[0]; if(h) openEdit(h); return; }
   var del=e.target.closest('[data-del]');
   if(del){
-    if(!confirm(T().delConfirm)) return;
+    askConfirmK(T().delConfirm,function(){
     var id=del.dataset.del;
     rpc('kunjunganHapusHasil',[id]).then(function(){
       HASIL=HASIL.filter(function(x){return x.id!==id}); toast(T().delOk); renderHs(); load();
     }).catch(function(err){ toast(err.message,true); });
-  }
+  });}
 });
 
 // ---------- kecilkan foto di browser sebelum diunggah ----------
