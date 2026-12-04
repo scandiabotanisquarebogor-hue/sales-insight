@@ -648,7 +648,7 @@ function mpMuat(){
         MP.iw.open(MP.map,m);
       });
       MP.markers.push(m);
-      if(n>0){ MP.pills.push(new google.maps.Marker({position:{lat:t.lat,lng:t.lng},map:MP.map,clickable:false,zIndex:5,icon:{path:google.maps.SymbolPath.CIRCLE,scale:0,labelOrigin:new google.maps.Point(0,-(12+Math.min(n,8)*1.4+12))},label:{text:t.p,className:'mpPill',color:'#FFFFFF',fontSize:'11px',fontWeight:'600'}})); }
+      if(n>0){ var rPx=7+Math.min(n,8)*1.4;MP.pills.push(new google.maps.Marker({position:{lat:t.lat,lng:t.lng},map:MP.map,clickable:false,zIndex:5,icon:{url:'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7',scaledSize:new google.maps.Size(1,1),anchor:new google.maps.Point(0,0),labelOrigin:new google.maps.Point(0,-(rPx+16))},label:{text:t.p,className:'mpPill',color:'#FFFFFF',fontSize:'11px',fontWeight:'600'}})); }
     });
     if(MP.markers.length){ var b=new google.maps.LatLngBounds(); MP.markers.forEach(function(m){b.extend(m.getPosition())}); MP.map.fitBounds(b); if(MP.markers.length===1) MP.map.setZoom(15); }
     mpPillVis();
