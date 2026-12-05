@@ -44,7 +44,7 @@ Di luar repositori (Google Apps Script):
 ## Cara memasang
 
 ### 1. Google Spreadsheet
-Spreadsheet utama bernama **LIST DO '26 (SEMESTER 2)** berisi:
+Spreadsheet utama (nama bebas, misalnya `LIST DO '26`). Aplikasi mengenalinya lewat **ID spreadsheet** di Script Properties `SHEET_ID`, jadi mengganti nama file tidak memutus koneksi. Isinya:
 - Tab order bulanan (JULI, AGUSTUS, dst.) dengan kolom SPO, CUSTOMER, ARTICLE, QTY, AMOUNT, ADDRESS, KECAMATAN, PERUMAHAN, STATUS, dll.
 - Tab `TOTAL PENJUALAN <BULAN> <TAHUN>` untuk omset per department.
 - Sheet yang dibuat aplikasi: `DATABASE ALAMAT`, `DATABASE ALAMAT EDIT`, `HASIL KUNJUNGAN`, `DATABASE CUSTOMER`, `REKAP TAHUNAN`, `KOORDINAT PERUMAHAN`, `Peringkat Sales`, `LOG PERUBAHAN`.
@@ -70,7 +70,7 @@ Di **Project Settings → Script Properties**, isi nilai berikut:
 | Nama | Isi | Wajib |
 |---|---|---|
 | `USERS` | Akun pengguna (hash password, diatur lewat menu Pengaturan) | Ya |
-| `SHEET_ID` | ID spreadsheet utama (bagian antara `/d/` dan `/edit`) | Ya |
+| `SHEET_ID` | ID spreadsheet utama (bagian antara `/d/` dan `/edit` di URL). Tidak berubah saat spreadsheet diganti nama | Ya |
 | `ARSIP_ID` | ID spreadsheet arsip tutup tahun | Untuk tutup tahun |
 | `FOTO_FOLDER` | ID folder Drive untuk foto kunjungan | Untuk foto |
 | `GMAPS_KEY` | API key Google Maps (Maps JavaScript API) | Untuk peta |
