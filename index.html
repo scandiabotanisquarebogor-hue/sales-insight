@@ -193,6 +193,12 @@ html body #lg .lfoot{position:fixed;left:0;right:0;bottom:0;margin:0;padding:16p
 html body #lg{padding-bottom:64px;box-sizing:border-box}
 @media (min-width:900px){html body #lg .lfoot{left:51.2%;grid-column:auto;grid-row:auto}}
 </style>
+<style id="lgFullCss">
+@media (min-width:900px){
+  html body #lg{padding-bottom:0;min-height:100vh;min-height:100dvh}
+  html body #lg .lhero{min-height:100vh;min-height:100dvh;box-sizing:border-box}
+}
+</style>
 </head><body>
 <div id="lg"><div class="lhero"><div id="lgl"></div><h1>Dashboard Monitoring</h1><p>Pantau pesanan, omset, dan aktivitas sales dalam satu tempat.</p></div><div class="lc"><h2>Masuk</h2><p class="mu">Gunakan akun yang diberikan Admin.</p><label class="lbl" for="lu">Nama pengguna</label><input id="lu" autocomplete="username" autocapitalize="none"><label class="lbl" for="lp">Kata sandi</label><div class="pw"><input id="lp" type="password" autocomplete="current-password"><button type="button" class="eye" onclick="eye('lp',this)" aria-label="Lihat password"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg></button></div><button class="b pr" id="lb" style="margin-top:14px">Masuk</button><p class="mu" id="lm"></p><div id="ap" class="fm" hidden><p class="mu">Masukkan alamat API (URL Web App Apps Script, berakhiran /exec):</p><input id="au" placeholder="Alamat API" autocapitalize="none"><button class="b" onclick="saveApi()">Simpan alamat</button></div><button class="b" id="inst" hidden onclick="instApp()">Pasang aplikasi di HP</button><span class="lsw lsw-l"><button data-l="id" onclick="setLang('id')">ID</button><button data-l="en" onclick="setLang('en')">EN</button></span></div><div class="lfoot">Scandia Lifestyle &amp; Home</div></div>
 <div class="w" id="app" hidden>
