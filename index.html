@@ -436,7 +436,7 @@ return `<div class="c"><small class="mu">${LANG=='en'?'Archive':'Arsip'} ${y}</s
 
 const $=s=>document.querySelector(s);
 const E=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const R=n=>'Rp '+Math.round(n).toLocaleString(LANG=='en'?'en-US':'id-ID');
+const R=n=>(LANG=='en'?'IDR ':'Rp ')+Math.round(n).toLocaleString(LANG=='en'?'en-US':'id-ID');
 const dc=s=>LANG=='en'?s:s.replace('.',','),J=n=>{n=+n||0;const u=LANG=='en'?[' B',' M',' K']:[' mlr',' jt',' rb'];if(n>=1e9)return dc((n/1e9).toFixed(2))+u[0];if(n>=1e6)return dc((n/1e6).toFixed(1))+u[1];if(n>=1e3){const r=Math.round(n/1e3);return r>=1000?dc('1.0')+u[1]:r+u[2]}return String(Math.round(n))};
 const mname=k=>MN[+k.slice(5)-1]+' '+k.slice(0,4);
 const inM=k=>rows.filter(r=>r.d.startsWith(k)&&(!sp||r.sa==sp));
