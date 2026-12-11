@@ -56,11 +56,16 @@ th:first-child,td:first-child{text-align:left;width:44px;color:var(--mu)}
 th.nm,td.nm{text-align:left;white-space:normal;min-width:200px}
 td.nm b{font-weight:700;display:block}
 td.nm small{color:var(--mu)}
+.curBox{display:flex;justify-content:space-between;align-items:baseline;gap:10px;width:100%;font-variant-numeric:tabular-nums}
+.curBox .cs{flex:none;color:var(--mu);font-weight:500}
+.curBox .cv{text-align:right}
 .neg{color:var(--neg);font-weight:700}
 .pos{color:var(--pos);font-weight:700}
 .sum{display:flex;gap:8px 18px;flex-wrap:wrap;padding:12px 14px;border-bottom:1px solid var(--ln);font-size:13px;color:var(--mu)}
 .sum b{color:var(--tx)}
 .note{margin-top:12px;font-size:13px;color:var(--mu)}
+[hidden]{display:none !important}
+.demoBar[hidden]{display:none !important}
 .demoBar{margin-top:12px;padding:10px 14px;border:1px dashed var(--ac);background:var(--soft);color:var(--ac);border-radius:12px;font-size:13px;font-weight:600;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
 .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ac);color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;display:none;z-index:50}
 .denied{margin-top:40px;text-align:center}
@@ -138,7 +143,9 @@ var MONTHS=(function(){
   return list;
 })();
 
-function fmt(n){return (n<0?'-':'')+'Rp '+Math.abs(Math.round(n)).toLocaleString(LANG==='en'?'en-US':'id-ID')}
+function curSym(){return LANG==='en'?'IDR':'Rp'}
+function fmt(n){return (n<0?'-':'')+curSym()+' '+Math.abs(Math.round(n)).toLocaleString(LANG==='en'?'en-US':'id-ID')}
+function fmtCell(n,plus){var neg=n<0,sgn=neg?'-':(plus&&n>0?'+':''),num=Math.abs(Math.round(n)).toLocaleString(LANG==='en'?'en-US':'id-ID');return '<div class="curBox"><span class="cs">'+curSym()+'</span><span class="cv">'+sgn+num+'</span></div>'}
 function pctTxt(a,b){if(!b)return '—';var p=(a-b)/b*100;return (p>0?'+':'')+p.toFixed(1).replace('.',LANG==='en'?'.':',')+'%'}
 function norm(s){return String(s||'').toUpperCase().replace(/[.,;:()\-_]+/g,' ').replace(/\s+/g,' ').trim()}
 function cocok(text,q){
@@ -334,13 +341,13 @@ function renderBody(){
  else if(!R.cmp){
   var showQty=R.dim!=='dept';
   tbl.innerHTML='<thead><tr><th>'+T('no')+'</th><th class="nm">'+nameTitle+'</th>'+(showQty?'<th>'+T('qty')+'</th>':'')+'<th>'+T('val')+'</th><th>'+T('share')+'</th></tr></thead><tbody>'+
-   R.rows.map(function(r,i){return '<tr><td>'+(i+1)+'</td><td class="nm"><b>'+E(r.k)+'</b>'+(r.code?'<small>'+E(r.code)+'</small>':'')+'</td>'+(showQty?'<td>'+(r.qty||'—')+'</td>':'')+'<td>'+fmt(r.val)+'</td><td>'+(total?(r.val/total*100).toFixed(1).replace('.',LANG==='en'?'.':','):'0')+'%</td></tr>'}).join('')+'</tbody>';
+   R.rows.map(function(r,i){return '<tr><td>'+(i+1)+'</td><td class="nm"><b>'+E(r.k)+'</b>'+(r.code?'<small>'+E(r.code)+'</small>':'')+'</td>'+(showQty?'<td>'+(r.qty||'—')+'</td>':'')+'<td>'+fmtCell(r.val)+'</td><td>'+(total?(r.val/total*100).toFixed(1).replace('.',LANG==='en'?'.':','):'0')+'%</td></tr>'}).join('')+'</tbody>';
   sum.innerHTML='<span>'+R.rows.length+' '+T('items')+'</span><span>'+T('total')+': <b>'+fmt(total)+'</b></span><span>'+(SORT_BY==='pct'?T('sortPct'):T('sortVal'))+'</span>';
  } else {
   var cur=R.rows.reduce(function(s,r){return s+r.val},0), pv=R.rows.reduce(function(s,r){return s+r.prev},0), td=cur-pv;
   var tcls=td<0?'neg':(td>0?'pos':'');
   tbl.innerHTML='<thead><tr><th>'+T('no')+'</th><th class="nm">'+nameTitle+'</th><th>'+T('cur')+'</th><th>'+T('prev')+'</th><th>'+T('diff')+'</th><th>'+T('diffp')+'</th></tr></thead><tbody>'+
-   R.rows.map(function(r,i){var cls=r.diff<0?'neg':(r.diff>0?'pos':'');return '<tr><td>'+(i+1)+'</td><td class="nm"><b>'+E(r.k)+'</b>'+(r.code?'<small>'+E(r.code)+'</small>':'')+'</td><td>'+fmt(r.val)+'</td><td>'+fmt(r.prev)+'</td><td class="'+cls+'">'+(r.diff>0?'+':'')+fmt(r.diff)+'</td><td class="'+cls+'">'+pctTxt(r.val,r.prev)+'</td></tr>'}).join('')+'</tbody>';
+   R.rows.map(function(r,i){var cls=r.diff<0?'neg':(r.diff>0?'pos':'');return '<tr><td>'+(i+1)+'</td><td class="nm"><b>'+E(r.k)+'</b>'+(r.code?'<small>'+E(r.code)+'</small>':'')+'</td><td>'+fmtCell(r.val)+'</td><td>'+fmtCell(r.prev)+'</td><td class="'+cls+'">'+fmtCell(r.diff,true)+'</td><td class="'+cls+'">'+pctTxt(r.val,r.prev)+'</td></tr>'}).join('')+'</tbody>';
   sum.innerHTML='<span>'+R.rows.length+' '+T('items')+'</span><span>'+T('total')+' '+T('cur')+': <b>'+fmt(cur)+'</b></span><span>'+T('total')+' '+T('prev')+': <b>'+fmt(pv)+'</b></span><span>'+T('diff')+': <b class="'+tcls+'">'+(td>0?'+':'')+fmt(td)+' ('+pctTxt(cur,pv)+')</b></span><span>'+T('sortNote')+'</span>';
  }
  if(LIVE&&LIVE.error) nt.textContent=T('loadErr')+': '+LIVE.error;
@@ -440,6 +447,35 @@ function buildStylesXml(){
  '</styleSheet>';
 }
 function buildChartXml(cfg){
+ if(cfg.series.length===1){
+  var s0=cfg.series[0];
+  return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'+
+  '<c:chartSpace xmlns:c="http://schemas.openxmlformats.org/drawingml/2006/chart" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">'+
+  '<c:date1904 val="0"/><c:lang val="'+(LANG==='en'?'en-US':'id-ID')+'"/><c:roundedCorners val="0"/>'+
+  '<c:chart>'+
+   '<c:title><c:tx><c:rich><a:bodyPr/><a:lstStyle/><a:p><a:pPr><a:defRPr sz="1300" b="1"><a:solidFill><a:srgbClr val="1B2A24"/></a:solidFill></a:defRPr></a:pPr><a:r><a:rPr lang="'+(LANG==='en'?'en-US':'id-ID')+'" sz="1300" b="1"/><a:t>'+xmlEsc(cfg.title)+'</a:t></a:r></a:p></c:rich></c:tx><c:overlay val="0"/></c:title>'+
+   '<c:autoTitleDeleted val="0"/>'+
+   '<c:plotArea>'+
+    '<c:layout/>'+
+    '<c:pieChart>'+
+     '<c:varyColors val="1"/>'+
+     '<c:ser>'+
+      '<c:idx val="0"/><c:order val="0"/>'+
+      '<c:tx><c:v>'+xmlEsc(s0.name)+'</c:v></c:tx>'+
+      '<c:cat><c:strRef><c:f>'+xmlEsc(cfg.catFormula)+'</c:f></c:strRef></c:cat>'+
+      '<c:val><c:numRef><c:f>'+xmlEsc(s0.valFormula)+'</c:f><c:numCache><c:formatCode>#,##0</c:formatCode><c:ptCount val="'+s0.vals.length+'"/>'+
+       s0.vals.map(function(v,i){return '<c:pt idx="'+i+'"><c:v>'+Number(v)+'</c:v></c:pt>'}).join('')+
+      '</c:numCache></c:numRef></c:val>'+
+     '</c:ser>'+
+     '<c:dLbls><c:showLegendKey val="0"/><c:showVal val="0"/><c:showCatName val="0"/><c:showSerName val="0"/><c:showPercent val="1"/><c:showBubbleSize val="0"/><c:showLeaderLines val="1"/></c:dLbls>'+
+     '<c:firstSliceAng val="0"/>'+
+    '</c:pieChart>'+
+   '</c:plotArea>'+
+   '<c:legend><c:legendPos val="r"/><c:overlay val="0"/></c:legend>'+
+   '<c:plotVisOnly val="1"/>'+
+  '</c:chart>'+
+  '</c:chartSpace>';
+ }
  var serXml=cfg.series.map(function(s,idx){
   return '<c:ser>'+
    '<c:idx val="'+idx+'"/><c:order val="'+idx+'"/>'+
@@ -454,9 +490,9 @@ function buildChartXml(cfg){
  }).join('');
  return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'+
  '<c:chartSpace xmlns:c="http://schemas.openxmlformats.org/drawingml/2006/chart" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">'+
- '<c:date1904 val="0"/><c:lang val="id-ID"/><c:roundedCorners val="0"/>'+
+ '<c:date1904 val="0"/><c:lang val="'+(LANG==='en'?'en-US':'id-ID')+'"/><c:roundedCorners val="0"/>'+
  '<c:chart>'+
-  '<c:title><c:tx><c:rich><a:bodyPr/><a:lstStyle/><a:p><a:pPr><a:defRPr sz="1300" b="1"><a:solidFill><a:srgbClr val="1B2A24"/></a:solidFill></a:defRPr></a:pPr><a:r><a:rPr lang="id-ID" sz="1300" b="1"/><a:t>'+xmlEsc(cfg.title)+'</a:t></a:r></a:p></c:rich></c:tx><c:overlay val="0"/></c:title>'+
+  '<c:title><c:tx><c:rich><a:bodyPr/><a:lstStyle/><a:p><a:pPr><a:defRPr sz="1300" b="1"><a:solidFill><a:srgbClr val="1B2A24"/></a:solidFill></a:defRPr></a:pPr><a:r><a:rPr lang="'+(LANG==='en'?'en-US':'id-ID')+'" sz="1300" b="1"/><a:t>'+xmlEsc(cfg.title)+'</a:t></a:r></a:p></c:rich></c:tx><c:overlay val="0"/></c:title>'+
   '<c:autoTitleDeleted val="0"/>'+
   '<c:plotArea>'+
    '<c:layout/>'+
@@ -465,7 +501,7 @@ function buildChartXml(cfg){
     '<c:grouping val="clustered"/>'+
     '<c:varyColors val="0"/>'+
     serXml+
-    '<c:dLbls><c:showLegendKey val="0"/><c:showVal val="'+(cfg.series.length===1?'1':'0')+'"/><c:showCatName val="0"/><c:showSerName val="0"/><c:showPercent val="0"/><c:showBubbleSize val="0"/></c:dLbls>'+
+    '<c:dLbls><c:showLegendKey val="0"/><c:showVal val="0"/><c:showCatName val="0"/><c:showSerName val="0"/><c:showPercent val="0"/><c:showBubbleSize val="0"/></c:dLbls>'+
     '<c:gapWidth val="60"/>'+
     '<c:axId val="1"/><c:axId val="2"/>'+
    '</c:barChart>'+
@@ -481,7 +517,7 @@ function buildChartXml(cfg){
     '<c:crossAx val="1"/><c:crosses val="autoZero"/><c:crossBetween val="between"/>'+
    '</c:valAx>'+
   '</c:plotArea>'+
-  '<c:legend><c:legendPos val="'+(cfg.series.length>1?'t':'r')+'"/><c:overlay val="0"/></c:legend>'+
+  '<c:legend><c:legendPos val="t"/><c:overlay val="0"/></c:legend>'+
   '<c:plotVisOnly val="1"/>'+
  '</c:chart>'+
  '</c:chartSpace>';
@@ -660,7 +696,7 @@ function exportXlsx(){
    '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">'+
    '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>'+
    '<Default Extension="xml" ContentType="application/xml"/>'+
-   '<Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-package.spreadsheetml.sheet.main+xml"/>'+
+   '<Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>'+
    '<Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>'+
    '<Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>'+
    '<Override PartName="/xl/drawings/drawing1.xml" ContentType="application/vnd.openxmlformats-officedocument.drawing+xml"/>'+
