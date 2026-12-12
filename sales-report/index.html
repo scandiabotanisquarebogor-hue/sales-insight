@@ -244,7 +244,12 @@ var DEMO=false;
 var DEFAULT_SUPS=[{name:'Sleep&Dream',kw:'Sleep&Dream'},{name:'Comforta',kw:'Comforta'},{name:'Ocean',kw:'Ocean'},{name:'The Luxe',kw:'The Luxe'},{name:'Anugerah',kw:'Annlide/Anderson/Aiden/Sean'}];
 var SUP_RULES=(function(){try{var r=JSON.parse(localStorage.getItem('si_sup_rules')||'null');if(Array.isArray(r)&&r.length)return r;}catch(e){}return DEFAULT_SUPS.map(function(x){return {name:x.name,kw:x.kw}})})();
 var SUP_DELETED=(function(){try{var d=JSON.parse(localStorage.getItem('si_sup_deleted')||'null');if(Array.isArray(d))return d;}catch(e){}return []})();
-function saveSupRules(){try{localStorage.setItem('si_sup_rules',JSON.stringify(SUP_RULES));localStorage.setItem('si_sup_deleted',JSON.stringify(SUP_DELETED))}catch(e){}}
+function saveSupRules(pushServer){
+ try{localStorage.setItem('si_sup_rules',JSON.stringify(SUP_RULES));localStorage.setItem('si_sup_deleted',JSON.stringify(SUP_DELETED))}catch(e){}
+ if(pushServer!==false&&!DEMO&&TK&&API){
+  callApi('saveSupRules',[TK,{rules:SUP_RULES,deleted:SUP_DELETED}]).catch(function(){});
+ }
+}
 var TAB='dept', CMP_DIM='dept', CMP_MODE='ly', SORT_BY='val', DEPT_FILT=[], SUP_FILT=[], SP_EDIT=null, PROD_PAGE=1, PAGE_SIZE=20, MON=MONTHS.length?MONTHS[MONTHS.length-1].v:'2026-12', PQ='', LIVE=null, LOADING=false, REQ_ID=0;
 var TK='', API=(window.API_URL||'').trim();
 try{
@@ -339,7 +344,18 @@ function fitPop(btn,pop){
 }
 function spClose(){var p=document.getElementById('spPop');if(p)p.hidden=true;SP_EDIT=null;}
 function syncAutoSuppliers(){
- if(!LIVE||!Array.isArray(LIVE.suppliers)) return;
+ if(!LIVE) return;
+ var srv=LIVE.supRules;
+ if(srv&&Array.isArray(srv.rules)&&srv.rules.length){
+  SUP_RULES=srv.rules.map(function(x){return {name:x.name,kw:x.kw}});
+  if(Array.isArray(srv.deleted)) SUP_DELETED=srv.deleted.slice();
+  saveSupRules(false);
+ } else if(!DEMO&&TK&&API){
+  var hasLocal=false;
+  try{hasLocal=!!localStorage.getItem('si_sup_rules');}catch(e){}
+  if(hasLocal) saveSupRules(true);
+ }
+ if(!Array.isArray(LIVE.suppliers)) return;
  var changed=false;
  LIVE.suppliers.forEach(function(s){
   var nm=String(s||'').trim();
@@ -348,7 +364,7 @@ function syncAutoSuppliers(){
   var exists=SUP_RULES.some(function(x){return x.name.toLowerCase()===nm.toLowerCase()});
   if(!exists){SUP_RULES.push({name:nm,kw:nm});changed=true;}
  });
- if(changed) saveSupRules();
+ if(changed) saveSupRules(!!(srv&&Array.isArray(srv.rules)&&srv.rules.length));
 }
 function supFilterKeywords(){
  if(!SUP_FILT.length) return '';
