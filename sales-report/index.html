@@ -25,7 +25,10 @@ header{display:flex;justify-content:space-between;align-items:center;gap:10px;pa
 .mnseg{display:inline-flex;border:1px solid var(--ln);border-radius:99px;overflow:hidden;background:var(--bg)}
 .mnseg button{border:0;background:transparent;color:var(--tx);padding:6px 11px;font:inherit;font-size:12px;font-weight:600;cursor:pointer}
 .mnseg button.on{background:var(--btn);color:#fff}
-.sbar{flex:1 1 220px;min-width:160px;height:36px;border:1px solid var(--ln);border-radius:10px;background:var(--inbg);color:var(--tx);font:inherit;font-size:14px;padding:0 12px;box-sizing:border-box}
+.srchWrap{flex:1 1 100%;display:flex;align-items:center;height:36px;border:1px solid var(--ln);border-radius:10px;background:var(--inbg);padding:0 10px;gap:7px;color:var(--mu);box-sizing:border-box}
+.srchWrap:focus-within{border-color:var(--ac)}
+.srchWrap svg{flex:none;color:var(--mu)}
+.sbar{flex:1 1 auto;min-width:0;height:100%;border:0;background:transparent;color:var(--tx);font:inherit;font-size:13px;padding:0;outline:none}
 .hl{min-width:0}
 h1{margin:0;font-size:22px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .eb{display:block;font-size:12px;letter-spacing:.08em;font-weight:600;color:var(--mu);text-transform:uppercase;margin-bottom:2px}
@@ -48,8 +51,8 @@ select{height:36px;border:1px solid var(--ln);border-radius:10px;background:var(
 .ctl.two{flex-wrap:nowrap}
 .ctl.two .selWrap.mo,.ctl.prodCtl .selWrap.mo{flex:1.35 1 0}
 .ctl.two .selWrap.sb,.ctl.prodCtl .selWrap.sb{flex:1 1 0}
-.ctl.prodCtl .sbar{flex:1 1 100%}
-@media (min-width:560px){.ctl.two .selWrap.mo,.ctl.two .selWrap.sb,.ctl.prodCtl .selWrap.mo,.ctl.prodCtl .selWrap.sb{flex:0 0 auto}.ctl.prodCtl .sbar{flex:1 1 220px}}
+.ctl.prodCtl .srchWrap{flex:1 1 100%}
+@media (min-width:560px){.ctl.two .selWrap.mo,.ctl.two .selWrap.sb,.ctl.prodCtl .selWrap.mo,.ctl.prodCtl .selWrap.sb{flex:0 0 auto}.ctl.prodCtl .srchWrap{flex:1 1 220px}}
 .tw{overflow-x:auto}
 table{width:100%;border-collapse:collapse;min-width:520px}
 th,td{padding:10px 10px;border-bottom:1px solid var(--ln);text-align:right;white-space:nowrap;vertical-align:middle}
@@ -105,7 +108,7 @@ td.nm small{color:var(--mu)}
 </head>
 <body>
 <div class="w">
-  <header><div class="hl"><span class="eb" id="eyebrow">Botani · 2026</span><h1 id="ttl">Sales Report</h1></div><div class="hr"><a class="btn" href="../" id="backBtn" aria-label="Monitoring">‹ <span id="bkTxt">Monitoring</span></a><div class="mnWrap"><button class="ib" id="menuBtn" type="button" onclick="mnToggle(event)" aria-label="Menu" aria-haspopup="true" aria-expanded="false"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg></button><div class="mnPop" id="mnPop" role="menu" hidden><div class="mnr"><span class="mni"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg></span><span class="mnl" id="lblLang">Bahasa</span><span class="mnseg" id="langSeg"><button type="button" data-lang="id">ID</button><button type="button" data-lang="en">EN</button></span></div><div class="mnr"><span class="mni"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg></span><span class="mnl" id="lblTheme">Tema</span><span class="mnseg" id="themeSeg"><button type="button" data-tp="system"></button><button type="button" data-tp="dark"></button><button type="button" data-tp="light"></button></span></div></div></div></header>
+  <header><div class="hl"><span class="eb" id="eyebrow">Botani · 2026</span><h1 id="ttl">Sales Report</h1></div><div class="hr"><a class="btn" href="../" id="backBtn" aria-label="Monitoring">‹ <span id="bkTxt">Monitoring</span></a><div class="mnWrap"><button class="ib" id="menuBtn" type="button" onclick="mnToggle(event)" aria-label="Menu" aria-haspopup="true" aria-expanded="false"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg></button><div class="mnPop" id="mnPop" role="menu" hidden><div class="mnr"><span class="mni"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg></span><span class="mnl" id="lblLang">Bahasa</span><span class="mnseg" id="langSeg"><button type="button" data-lang="id">ID</button><button type="button" data-lang="en">EN</button></span></div><div class="mnr"><span class="mni"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg></span><span class="mnl" id="lblTheme">Tema</span><span class="mnseg" id="themeSeg"><button type="button" data-tp="system"></button><button type="button" data-tp="dark"></button><button type="button" data-tp="light"></button></span></div><div class="mnr"><span class="mni"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg></span><span class="mnl" id="lblData">Data</span><span class="mnseg"><button type="button" id="refBtn">Muat ulang</button></span></div></div></div></header>
   <p class="mu" id="sub"></p>
 
   <div id="gate" class="denied" hidden></div>
@@ -146,7 +149,7 @@ var TX={
      tryDemo:'Lihat Pratinjau Demo',demoBadge:'Mode Pratinjau Demo — menampilkan data contoh agar tampilan dan ekspor Excel dapat diuji langsung.',
      apiMissing:'Alamat API belum ditemukan. Pastikan config.js tersedia di folder utama atau masuk lewat Dashboard Monitoring.',
      sortNote:'Urutan: selisih turun terbesar dahulu, lalu kenaikan terbesar.',sortVal:'Urutan: nilai terbesar dahulu.',sortPct:'Urutan: persentase terbesar dahulu.',sortQty:'Urutan: jumlah terbesar dahulu.',sortDept:'Urutan: berdasarkan departemen (A–Z).',
-     dimDept:'Departemen',dimProd:'Produk',dimSup:'Pemasok',lang:'Bahasa',theme:'Tema',sys:'Sistem',dark:'Gelap',light:'Terang',back:'Monitoring'},
+     dimDept:'Departemen',dimProd:'Produk',dimSup:'Pemasok',lang:'Bahasa',theme:'Tema',sys:'Sistem',dark:'Gelap',light:'Terang',back:'Monitoring',ref:'Muat ulang',refDone:'Data diperbarui'},
  en:{sub:'Sales report by department and product, with comparison.',tabDept:'By Department',tabProd:'By Product',tabCmp:'Comparison',
      month:'Month',sortBy:'Sort',sortValOpt:'Value',sortPctOpt:'Share (%)',sortQtyOpt:'Qty',sortDeptOpt:'Department',dim:'Dimension',cmp:'Compare',vsLY:'vs Last Year',vsLM:'vs Last Month',
      search:'Search product or code… separate with /',
@@ -158,7 +161,7 @@ var TX={
      tryDemo:'View Demo Preview',demoBadge:'Demo Preview Mode — showing sample data so you can inspect the layout and Excel export.',
      apiMissing:'API address not found. Make sure config.js exists in the root folder or sign in via Dashboard Monitoring.',
      sortNote:'Order: largest decrease first, then largest increase.',sortVal:'Order: highest value first.',sortPct:'Order: highest share (%) first.',sortQty:'Order: highest qty first.',sortDept:'Order: by department (A–Z).',
-     dimDept:'Department',dimProd:'Product',dimSup:'Supplier',lang:'Language',theme:'Theme',sys:'System',dark:'Dark',light:'Light',back:'Monitoring'}
+     dimDept:'Department',dimProd:'Product',dimSup:'Supplier',lang:'Language',theme:'Theme',sys:'System',dark:'Dark',light:'Light',back:'Monitoring',ref:'Refresh',refDone:'Data refreshed'}
 };
 function T(k){return (TX[LANG]||TX.id)[k]||k}
 function E(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])})}
@@ -266,7 +269,7 @@ function applyStatic(){
  document.documentElement.lang=LANG;
  document.getElementById('sub').textContent=T('sub');
  document.getElementById('dl').textContent=T('dl');document.getElementById('pvTxt').textContent=T('pv');document.getElementById('pvTitle').textContent=T('pvTitle');document.getElementById('pvClose2').textContent=T('close');document.getElementById('pvDl').textContent=T('dl');
- document.getElementById('bkTxt').textContent=T('back');
+ document.getElementById('bkTxt').textContent=T('back');var rb=document.getElementById('refBtn');if(rb){rb.textContent=T('ref');}
  document.getElementById('lblLang').textContent=T('lang');
  document.getElementById('lblTheme').textContent=T('theme');
  document.querySelectorAll('#themeSeg [data-tp]').forEach(function(b){b.textContent=T({system:'sys',dark:'dark',light:'light'}[b.dataset.tp])});
@@ -293,8 +296,33 @@ function callApi(fn,args){
   .then(function(r){return r.json().catch(function(){throw new Error('Respons server tidak valid.')})})
   .then(function(j){if(!j.ok)throw new Error(j.e||'error');return j.v});
 }
-function loadLive(){
- var dim=dimNow(), mon=MON, mode=CMP_MODE;
+var SR_CACHE={}, CACHE_TTL=300000;
+function cacheKey(dim,mon,cmpMode){return dim+'|'+mon+'|'+(TAB==='cmp'?cmpMode:'')}
+function cacheGet(k){
+ var hit=SR_CACHE[k];
+ if(hit&&(Date.now()-hit.ts)<CACHE_TTL) return hit.data;
+ try{
+  var raw=sessionStorage.getItem('si_sr_'+k);
+  if(raw){
+   var p=JSON.parse(raw);
+   if(p&&(Date.now()-p.ts)<CACHE_TTL){SR_CACHE[k]=p;return p.data;}
+  }
+ }catch(e){}
+ return null;
+}
+function cacheSet(k,data){
+ var item={ts:Date.now(),data:data};
+ SR_CACHE[k]=item;
+ try{sessionStorage.setItem('si_sr_'+k,JSON.stringify(item))}catch(e){}
+}
+function prefetchNext(){
+ if(DEMO||!TK||!API) return;
+ var pk=cacheKey('prod',MON,'');
+ if(cacheGet(pk)) return;
+ callApi('laporanSales',[TK,{month:MON,dim:'prod',cmp:'ly'}]).then(function(r){if(r&&!r.error)cacheSet(pk,r)}).catch(function(){});
+}
+function loadLive(force){
+ var dim=dimNow(), mon=MON, mode=CMP_MODE, ck=cacheKey(dim,mon,mode);
  if(DEMO){
   LOADING=false;
   var mult=MON==='2026-12'?1:(MON==='2026-11'?0.92:0.86);
@@ -306,16 +334,27 @@ function loadLive(){
    var rw=Math.round(61399200*f), q=Math.max(1,Math.round(11*f));
    return {m:mon.slice(0,4)+'-'+String(mi+1).padStart(2,'0'),raw:rw,val:Math.round(rw/1.11),qty:q};
   }):[];
-  LIVE={dim:dim,month:mon,cmp:mode,rows:src,orders:dOrders,recap:dRecap,note:'(Preview Demo)'};
+  var dYrProd=dim==='prod'?[0.61,0.65,1.91,0.77,1.0,0.85,0.92,0.88,1.05,0.94,1.12,1.0].reduce(function(acc,f,mi){
+   var mk=mon.slice(0,4)+'-'+String(mi+1).padStart(2,'0');
+   DEMO_DATA.orders.forEach(function(o){acc.push({m:mk,art:o.art,it:o.it,q:Math.max(1,Math.round(o.q*f)),a:Math.round(o.a*f)})});
+   return acc;
+  },[]):[];
+  LIVE={dim:dim,month:mon,cmp:mode,rows:src,orders:dOrders,recap:dRecap,yrProd:dYrProd,note:'(Preview Demo)'};
   return Promise.resolve(LIVE);
+ }
+ if(!force){
+  var cached=cacheGet(ck);
+  if(cached){LOADING=false;LIVE=cached;return Promise.resolve(LIVE);}
  }
  var rid=++REQ_ID;
  LOADING=true;
  render();
- return callApi('laporanSales',[TK,{month:mon,dim:dim,cmp:mode}]).then(function(r){
+ return callApi('laporanSales',[TK,{month:mon,dim:dim,cmp:mode,force:!!force}]).then(function(r){
+  if(r&&!r.error) cacheSet(ck,r);
   if(rid!==REQ_ID) return;
   LOADING=false;
   LIVE=r;
+  if(dim==='dept') setTimeout(prefetchNext,120);
  }).catch(function(e){
   if(rid!==REQ_ID) return;
   LOADING=false;
@@ -360,23 +399,24 @@ function ctlHtml(){
  var icSort='<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h11M3 12h8M3 18h5M18 6v12m0 0-3-3m3 3 3-3"/></svg>';
  var icDim='<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>';
  var icCmp='<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7h13m0 0-3-3m3 3-3 3M17 17H4m0 0 3-3m-3 3 3 3"/></svg>';
- var mo='<span class="selWrap mo">'+icCal+'<select id="mon" aria-label="'+T('month')+'">'+MONTHS.map(function(m){return '<option value="'+m.v+'"'+(m.v===MON?' selected':'')+'>'+T('month')+': '+(LANG==='en'?m.en:m.id)+'</option>'}).join('')+'</select></span>';
+ var icSrch='<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>';
+ var mo='<span class="selWrap mo">'+icCal+'<select id="mon" aria-label="'+T('month')+'">'+MONTHS.map(function(m){return '<option value="'+m.v+'"'+(m.v===MON?' selected':'')+'>'+(LANG==='en'?m.en:m.id)+'</option>'}).join('')+'</select></span>';
  var sb='<span class="selWrap sb">'+icSort+'<select id="sortBy" aria-label="'+T('sortBy')+'">'+
-  '<option value="val"'+(SORT_BY==='val'?' selected':'')+'>'+T('sortBy')+': '+T('sortValOpt')+'</option>'+
+  '<option value="val"'+(SORT_BY==='val'?' selected':'')+'>'+T('sortValOpt')+'</option>'+
   (TAB==='prod'
-   ?('<option value="qty"'+(SORT_BY==='qty'?' selected':'')+'>'+T('sortBy')+': '+T('sortQtyOpt')+'</option>'+
-     '<option value="dept"'+(SORT_BY==='dept'?' selected':'')+'>'+T('sortBy')+': '+T('sortDeptOpt')+'</option>')
-   :('<option value="pct"'+(SORT_BY==='pct'?' selected':'')+'>'+T('sortBy')+': '+T('sortPctOpt')+'</option>')
+   ?('<option value="qty"'+(SORT_BY==='qty'?' selected':'')+'>'+T('sortQtyOpt')+'</option>'+
+     '<option value="dept"'+(SORT_BY==='dept'?' selected':'')+'>'+T('sortDeptOpt')+'</option>')
+   :('<option value="pct"'+(SORT_BY==='pct'?' selected':'')+'>'+T('sortPctOpt')+'</option>')
   )+'</select></span>';
  if(TAB==='prod'){
-  return mo+sb+'<input class="sbar" id="pq" type="search" placeholder="'+T('search')+'" value="'+E(PQ)+'">';
+  return mo+sb+'<span class="srchWrap">'+icSrch+'<input class="sbar" id="pq" type="search" placeholder="'+T('search')+'" value="'+E(PQ)+'"></span>';
  }
  if(TAB!=='cmp') return mo+sb;
  return mo+
   '<span class="selWrap">'+icDim+'<select id="dim" aria-label="'+T('dim')+'">'+
-   '<option value="dept"'+(CMP_DIM==='dept'?' selected':'')+'>'+T('dim')+': '+T('dimDept')+'</option>'+
-   '<option value="prod"'+(CMP_DIM==='prod'?' selected':'')+'>'+T('dim')+': '+T('dimProd')+'</option>'+
-   '<option value="sup"'+(CMP_DIM==='sup'?' selected':'')+'>'+T('dim')+': '+T('dimSup')+'</option></select></span>'+
+   '<option value="dept"'+(CMP_DIM==='dept'?' selected':'')+'>'+T('dimDept')+'</option>'+
+   '<option value="prod"'+(CMP_DIM==='prod'?' selected':'')+'>'+T('dimProd')+'</option>'+
+   '<option value="sup"'+(CMP_DIM==='sup'?' selected':'')+'>'+T('dimSup')+'</option></select></span>'+
   '<span class="selWrap">'+icCmp+'<select id="mode" aria-label="'+T('cmp')+'">'+
    '<option value="ly"'+(CMP_MODE==='ly'?' selected':'')+'>'+T('vsLY')+'</option>'+
    '<option value="lm"'+(CMP_MODE==='lm'?' selected':'')+'>'+T('vsLM')+'</option></select></span>';
@@ -413,7 +453,7 @@ function renderBody(){
  else nt.textContent=liveMatches()?((LIVE.note?LIVE.note+' ':'')+T('live')):'';
 }
 function render(){renderChrome();renderBody()}
-function refresh(){loadLive().then(render)}
+function refresh(force){loadLive(force).then(render)}
 
 /* ===== Pure-JS OOXML (.xlsx) Builder with Styling & Native Chart ===== */
 var CRC_TBL=(function(){
@@ -708,6 +748,35 @@ function buildDrawingXml(anchorColFrom,anchorColTo,anchorRowTo,boxes){
  mkAnchor(3,'SalesChartLine','rId2',anchorColFrom,r2Start,anchorColTo,r2End)+
  '</xdr:wsDr>';
 }
+function prodExportData(R,yr,moIdx){
+ var q=TAB==='prod'?String(PQ||'').trim():'';
+ var base=(liveMatches()&&LIVE.orders&&LIVE.orders.length)?LIVE.orders:R.rows.map(function(r){return {art:r.code||'',it:r.k,q:r.qty||0,a:r.val||0,po:'',spo:''}});
+ var ordList=q?base.filter(function(r){return cocok((r.it||'')+' '+(r.art||''),q)}):base.slice();
+ var totalP=ordList.reduce(function(s,r){return s+(r.a||0)},0);
+ var totalQtyP=ordList.reduce(function(s,r){return s+(r.q||0)},0);
+ var yrShort=yr.slice(-2);
+ var mList=(LANG==='en'?MN_EN:MN_ID).slice(0,moIdx+1);
+ var liveRec=(!q&&liveMatches()&&LIVE.recap&&LIVE.recap.length)?LIVE.recap:null;
+ var yp=(q&&liveMatches()&&LIVE.yrProd&&LIVE.yrProd.length)?LIVE.yrProd:null;
+ var ypMap={};
+ if(yp){
+  yp.forEach(function(x){
+   if(!cocok((x.it||'')+' '+(x.art||''),q)) return;
+   var rc=ypMap[x.m]||(ypMap[x.m]={raw:0,qty:0});
+   rc.raw+=(x.a||0); rc.qty+=(x.q||0);
+  });
+ }
+ var recVals=[], recQtys=[], recSumVal=0, recSumQty=0;
+ mList.forEach(function(_,mi){
+  var mk=yr+'-'+String(mi+1).padStart(2,'0'), isC=(mi===moIdx), mv=0, mq=0;
+  if(liveRec&&liveRec[mi]){mv=Math.round(liveRec[mi].val);mq=Math.round(liveRec[mi].qty);}
+  else if(yp){var rc=ypMap[mk];mv=rc?Math.round(rc.raw/1.11):0;mq=rc?Math.round(rc.qty):0;}
+  else if(isC){mv=Math.round(totalP/1.11);mq=Math.round(totalQtyP);}
+  recVals.push(mv); recQtys.push(mq); recSumVal+=mv; recSumQty+=mq;
+ });
+ var title=q?q.toUpperCase():('SALES REPORT '+"'"+yrShort);
+ return {ordList:ordList,totalP:totalP,totalQtyP:totalQtyP,mList:mList,recVals:recVals,recQtys:recQtys,recSumVal:recSumVal,recSumQty:recSumQty,title:title};
+}
 function exportXlsx(){
  var R=rowsFor();
  if(!R.rows.length){showToast(T('noData'));return;}
@@ -759,9 +828,8 @@ function exportXlsx(){
    series:[{name:'Contribution (Include Tax)',color:'3E4A44',valFormula:"'"+sheetName+"'!$B$2:$B$"+lastData,vals:R.rows.map(function(r){return Math.round(r.val)})}]
   };
  } else if(!R.cmp){
-  var ordList=(liveMatches()&&LIVE.orders&&LIVE.orders.length)?LIVE.orders:R.rows.map(function(r){return {art:r.code||'',it:r.k,q:r.qty||0,a:r.val||0,po:'',spo:''}});
-  var totalP=ordList.reduce(function(s,r){return s+(r.a||0)},0);
-  var totalQtyP=ordList.reduce(function(s,r){return s+(r.q||0)},0);
+  var pd=prodExportData(R,yr,moIdx), ordList=pd.ordList, totalP=pd.totalP, totalQtyP=pd.totalQtyP;
+  if(!ordList.length){showToast(T('noData'));return;}
   var moVert=moUpper.split('').join('\n');
   colsSpec=[{min:1,max:1,width:8},{min:2,max:2,width:14},{min:3,max:3,width:42},{min:4,max:4,width:7},{min:5,max:5,width:14},{min:6,max:6,width:14},{min:7,max:7,width:22}];
   rowsXml.push('<row r="1" ht="24" customHeight="1">'+
@@ -800,22 +868,14 @@ function exportXlsx(){
    '</row>');
   merges.push('B'+totP+':C'+totP);
 
-  var recHdr=totP+1, recStart=recHdr+1;
-  var mList=(LANG==='en'?MN_EN:MN_ID).slice(0,moIdx+1);
-  var liveRec=(liveMatches()&&LIVE.recap&&LIVE.recap.length)?LIVE.recap:null;
+  var recHdr=totP+1, recStart=recHdr+1, mList=pd.mList, recVals=pd.recVals, recQtys=pd.recQtys;
   rowsXml.push('<row r="'+recHdr+'" ht="30" customHeight="1">'+
    cellXml('D'+recHdr,"Month '"+yrShort,1,'s')+
    cellXml('E'+recHdr,'Value\n(Include tax)',1,'s')+
    cellXml('F'+recHdr,'Qty',1,'s')+
    '</row>');
-  var recVals=[], recQtys=[], recSumVal=0, recSumQty=0;
   mList.forEach(function(mName,mi){
-   var rr=recStart+mi, isCur=(mi===moIdx), rc=liveRec?liveRec[mi]:null;
-   var mv=rc?Math.round(rc.val):(isCur?Math.round(totalP/1.11):0);
-   var mq=rc?Math.round(rc.qty):(isCur?Math.round(totalQtyP):0);
-   recVals.push(mv); recQtys.push(mq);
-   recSumVal+=mv; recSumQty+=mq;
-   var hasVal=(mv>0||mq>0||isCur);
+   var rr=recStart+mi, isCur=(mi===moIdx), mv=recVals[mi], mq=recQtys[mi], hasVal=(mv>0||mq>0||isCur);
    rowsXml.push('<row r="'+rr+'" ht="19" customHeight="1">'+
     cellXml('D'+rr,mName,8,'s')+
     (isCur?cellXml('E'+rr,{f:'ROUND(E'+totP+'/1.11,0)',v:Math.round(totalP/1.11)},3,'f'):cellXml('E'+rr,hasVal?mv:'',3,hasVal?'n':'e'))+
@@ -825,15 +885,15 @@ function exportXlsx(){
   var recLast=recStart+mList.length-1, recTot=recLast+1;
   rowsXml.push('<row r="'+recTot+'" ht="22" customHeight="1">'+
    cellXml('D'+recTot,'TOTAL',7,'s')+
-   cellXml('E'+recTot,{f:'SUM(E'+recStart+':E'+recLast+')',v:Math.round(recSumVal)},7,'f')+
-   cellXml('F'+recTot,{f:'SUM(F'+recStart+':F'+recLast+')',v:Math.round(recSumQty)},7,'f')+
+   cellXml('E'+recTot,{f:'SUM(E'+recStart+':E'+recLast+')',v:Math.round(pd.recSumVal)},7,'f')+
+   cellXml('F'+recTot,{f:'SUM(F'+recStart+':F'+recLast+')',v:Math.round(pd.recSumQty)},7,'f')+
    '</row>');
 
   customBoxes=[
    {name:'SalesLineRecap',rid:'rId1',cFrom:0,rFrom:recHdr-1,cTo:3,rTo:Math.max(recTot+1,recHdr+11)}
   ];
   recapLineCfg={
-   title:'SALES REPORT '+"'"+yrShort,
+   title:pd.title,
    catFormula:"'"+sheetName+"'!$D$"+recStart+":$D$"+recLast,
    valFormula:"'"+sheetName+"'!$E$"+recStart+":$E$"+recLast,
    qtyFormula:"'"+sheetName+"'!$F$"+recStart+":$F$"+recLast,
@@ -1061,17 +1121,8 @@ function openPreview(){
   drawPieCanvas(document.getElementById('pvC1'),(LANG==='en'?'DEPARTMENT CONTRIBUTION - ':'KONTRIBUSI DEPARTMENT - ')+moUpper+" '"+yrShort,R.rows.map(function(r){return r.k}),R.rows.map(function(r){return Math.round(r.val)}));
   drawLineCanvas(document.getElementById('pvC2'),(LANG==='en'?'DEPARTMENT TREND - ':'TREN DEPARTMENT - ')+moUpper+" '"+yrShort,R.rows.map(function(r){return r.k}),R.rows.map(function(r){return Math.round(r.val)}),null);
  } else if(!R.cmp){
-  var ordList=(liveMatches()&&LIVE.orders&&LIVE.orders.length)?LIVE.orders:R.rows.map(function(r){return {art:r.code||'',it:r.k,q:r.qty||0,a:r.val||0,po:'',spo:''}});
-  var totalP=ordList.reduce(function(s,r){return s+(r.a||0)},0), totalQtyP=ordList.reduce(function(s,r){return s+(r.q||0)},0);
-  var mList=(LANG==='en'?MN_EN:MN_ID).slice(0,moIdx+1);
-  var liveRec=(liveMatches()&&LIVE.recap&&LIVE.recap.length)?LIVE.recap:null;
-  var recVals=[], recQtys=[], recSumVal=0, recSumQty=0;
-  mList.forEach(function(_,mi){
-   var isC=(mi===moIdx), rc=liveRec?liveRec[mi]:null;
-   var mv=rc?Math.round(rc.val):(isC?Math.round(totalP/1.11):0);
-   var mq=rc?Math.round(rc.qty):(isC?Math.round(totalQtyP):0);
-   recVals.push(mv); recQtys.push(mq); recSumVal+=mv; recSumQty+=mq;
-  });
+  var pd=prodExportData(R,yr,moIdx), ordList=pd.ordList, totalP=pd.totalP, totalQtyP=pd.totalQtyP;
+  var mList=pd.mList, recVals=pd.recVals, recQtys=pd.recQtys;
   html+='<div class="xlWrap"><table class="xlTbl"><thead><tr><th>Month</th><th>Article</th><th>Description</th><th>Qty</th><th>Amount</th><th>No. PO</th><th>SPO</th></tr></thead><tbody>'+
    ordList.map(function(r,i){return '<tr>'+(i===0?'<td class="c bld" rowspan="'+(ordList.length+1)+'" style="writing-mode:vertical-rl;text-orientation:upright;letter-spacing:2px">'+E(moUpper)+'</td>':'')+'<td class="c">'+E(r.art||'')+'</td><td>'+E(r.it||'')+'</td><td class="c">'+nf(r.q||0)+'</td><td class="r">'+nf(r.a||0)+'</td><td class="c">'+E(r.po||'')+'</td><td class="c">'+E(r.spo||'')+'</td></tr>'}).join('')+
    '<tr><td colspan="6" style="height:12px"></td></tr>'+
@@ -1081,11 +1132,11 @@ function openPreview(){
     '<div class="pvCard"><canvas id="pvC1" width="440" height="260"></canvas></div>'+
     '<div class="xlWrap"><table class="xlTbl"><thead><tr><th>Month '+"'"+yrShort+'</th><th>Value\n(Include tax)</th><th>Qty</th></tr></thead><tbody>'+
      mList.map(function(m,mi){var mv=recVals[mi],mq=recQtys[mi],has=(mv>0||mq>0||mi===moIdx);return '<tr><td class="c bld">'+E(m)+'</td><td class="r">'+(has?nf(mv):'')+'</td><td class="c">'+(has?nf(mq):'')+'</td></tr>'}).join('')+
-     '<tr><td class="red">TOTAL</td><td class="red">'+nf(recSumVal)+'</td><td class="red">'+nf(recSumQty)+'</td></tr>'+
+     '<tr><td class="red">TOTAL</td><td class="red">'+nf(pd.recSumVal)+'</td><td class="red">'+nf(pd.recSumQty)+'</td></tr>'+
     '</tbody></table></div>'+
    '</div>';
   body.innerHTML=html;
-  drawLineCanvas(document.getElementById('pvC1'),'SALES REPORT '+"'"+yrShort,mList,recVals,recQtys);
+  drawLineCanvas(document.getElementById('pvC1'),pd.title,mList,recVals,recQtys);
  } else {
   var nameC=R.dim==='dept'?T('dimDept').toUpperCase():(R.dim==='prod'?T('dimProd').toUpperCase():T('dimSup').toUpperCase());
   var curTot=R.rows.reduce(function(s,r){return s+r.val},0), pvTot=R.rows.reduce(function(s,r){return s+r.prev},0), tdTot=curTot-pvTot;
@@ -1116,6 +1167,7 @@ function bindEvents(){
   if(e.target.id==='mode'){CMP_MODE=e.target.value;refresh();return;}
  });
  document.getElementById('dl').addEventListener('click',exportXlsx);
+ document.getElementById('refBtn').addEventListener('click',function(){mnClose();SR_CACHE={};try{Object.keys(sessionStorage).forEach(function(k){if(k.indexOf('si_sr_')===0)sessionStorage.removeItem(k)})}catch(e){}refresh(true);showToast(T('refDone'))});
  document.getElementById('pvBtn').addEventListener('click',openPreview);
  document.getElementById('pvClose').addEventListener('click',closePreview);
  document.getElementById('pvClose2').addEventListener('click',closePreview);
