@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Pratinjau Sales Report (demo)</title>
+<style>
+:root{--bg:#F4F1EA;--cd:#FFFFFF;--tx:#1B2A24;--mu:#5E6B64;--ln:#E2DDD0;--btn:#3E4A44}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.w{max-width:760px;margin:0 auto;padding:16px 16px 40px}
+h1{font-size:22px;margin:4px 0 2px}
+.eb{font-size:12px;letter-spacing:.08em;font-weight:600;color:var(--mu);text-transform:uppercase}
+.note{background:#FFF7E0;border:1px solid #E9D9A6;border-radius:12px;padding:10px 12px;font-size:13px;color:#6B5A1E;margin:12px 0}
+.card{background:var(--cd);border:1px solid var(--ln);border-radius:16px;padding:14px;margin-top:12px}
+.btn{border:0;background:var(--btn);color:#fff;border-radius:12px;padding:10px 16px;font:inherit;font-weight:600;cursor:pointer}
+table.pv{width:100%;border-collapse:collapse;table-layout:fixed;font-size:12px}
+table.pv th,table.pv td{border:1px solid var(--ln);padding:5px 6px;text-align:left;word-break:break-word}
+table.pv td:nth-child(2),table.pv td:nth-child(3),table.pv th:nth-child(2),table.pv th:nth-child(3){text-align:right}
+table.pv th:nth-child(1),table.pv td:nth-child(1){width:46%}
+table.pv th:nth-child(2),table.pv td:nth-child(2){width:34%}
+table.pv th:nth-child(3),table.pv td:nth-child(3){width:20%}
+table.pv th{background:#5c6b63;color:#fff;font-weight:700}
+table.pv tr.tot td{background:#c00000;color:#fff;font-weight:700}
+.pie{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin-top:14px}
+.pie .lg{font-size:12px;flex:1 1 180px;min-width:0}
+.lgi{display:flex;gap:6px;align-items:center;padding:2px 0}
+.sw{width:10px;height:10px;border-radius:2px;flex:none}
+.ln2{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lp{color:var(--mu);flex:none}
+</style>
+</head>
+<body>
+<div class="w">
+  <span class="eb">Botani · 2026</span>
+  <h1>Pratinjau Sales Report — Per Department</h1>
+  <div class="note">Halaman ini untuk melihat bentuk file unduhan. Datanya contoh (demo) dan tidak perlu login.</div>
+  <div class="card">
+    <div id="out"></div>
+  </div>
+  <div style="margin-top:12px"><button class="btn" id="dl" type="button">Unduh Excel (demo)</button></div>
+</div>
+<script src="srx.js"></script>
+<script>
+var MONTH_LABEL="OMSET DESEMBER '26";
+var DEMO=[["LIVING FURNITURE",13062703],["MATTRESSES",25397117],["DINING FURNITURE",0],["BED LINEN AND SHEETS",13924775],["STORAGE FURNITURE",4004432],["HOME TEXTILES",2210811],["KITCHENWARE",6388041],["BATHROOM",3489189],["OFFICE FURNITURE",0],["HOUSEWARE",537838],["OUTDOOR FURNITURE",0],["HOME DECOR",1766937],["DUVETS AND PILLOWS",1592342],["ELECTRONIC",0],["DELIVERY FEE",270270],["HOBBIES.",350000],["SPORTING GOODS",0],["HARDWARE & TOOLS",0],["INSTALATION FEE",0],["KODE PEMOTONG",0]].map(function(r){return {k:r[0],val:r[1]}}).sort(function(a,b){return b.val-a.val});
+document.getElementById('out').innerHTML=SRX.previewHtml(DEMO,MONTH_LABEL);
+document.getElementById('dl').addEventListener('click',function(){
+  SRX.download(SRX.xlsxDept(DEMO,MONTH_LABEL),'Sales Report Department (demo).xlsx');
+});
+</script>
+</body>
+</html>
