@@ -237,6 +237,18 @@ var DEMO_DATA={
   {k:'RAK PENYIMPANAN SERBAGUNA 4 SUSUN',code:'SC-STR-014',dp:'STORAGE FURNITURE',qty:16,val:3200000,prev:3800000},
   {k:'HANDUK MANDI HOTEL 70X140',code:'SC-BTH-003',dp:'BATHROOM',qty:42,val:2520000,prev:2100000}
  ],
+ orders:[
+  {art:'110202300',it:'S-ARMCHAIR ANDERSON 90X85X90CM MACADAMIA TRUFFLE',q:1,a:3743482,po:'STOK WH',spo:'SC0A0001R326051917'},
+  {art:'120105100',it:'S-POUFFE ANDERSON 80X55X44CM MACADAMIA TRUFFLE',q:1,a:1099900,po:'STOK WH',spo:'SC0A0001R326051917'},
+  {art:'110202200',it:'S-SOFA 2SEATER ANDERSON 145X85X90CM MACADAMIA TRUFFLE',q:1,a:5156418,po:'STOK WH',spo:'SC0A0001R326051917'},
+  {art:'110204200',it:'S-SOFA 2 SEATER AVERY 150X85X85CM NIMBUS GRAPHITE',q:1,a:5884994,po:'STOK WH',spo:'SC0A0001R326051923'},
+  {art:'110204100',it:'S-ARMCHAIR AVERY 80X85X85CM NIMBUS GRAPHITE',q:1,a:4214906,po:'STOK WH',spo:'SC0A0001R326051923'},
+  {art:'110141100',it:'S-SOFA ANNLIDE 200X190X80 CM SNOW VILLE-VIRGOUN SQUARE BEIGE',q:1,a:8999900,po:'STOK WH',spo:'SC0A0001R326051939'},
+  {art:'110140800',it:'S-SOFA ANNLIDE 200X190X80 CM HARRIER - VIRGON SQUARE BLUE',q:1,a:8999900,po:'STOK WH',spo:'SC0A0001R326051948'},
+  {art:'110217900',it:'ARMCHAIR ARVID 85X85X90CM PLATINUM SELENITE',q:1,a:2186666,po:'DONE EMAIL',spo:'SC0A0001R326051974'},
+  {art:'110218000',it:'SOFA 2 SEATER ARVID 150X85X90CM PLATINUM SELENITE',q:1,a:3113234,po:'DONE EMAIL',spo:'SC0A0001R326051974'},
+  {art:'110140800',it:'S-SOFA ANNLIDE 200X190X80 CM HARRIER - VIRGON SQUARE BLUE',q:2,a:17999800,po:'STOK WH',spo:'SC0A0001R326051993'}
+ ],
  sup:[
   {k:'PT SCANDIA INDONESIA',qty:65,val:38500000,prev:35100000},
   {k:'CV RUMAH NYAMAN',qty:34,val:19800000,prev:21400000},
@@ -289,7 +301,12 @@ function loadLive(){
   var src=(DEMO_DATA[dim]||DEMO_DATA.dept).map(function(x){
    return {k:x.k,code:x.code||'',dp:x.dp||'',qty:Math.round((x.qty||0)*mult),val:Math.round((x.val||0)*mult),prev:Math.round((x.prev||0)*(mode==='lm'?0.95:1))};
   });
-  LIVE={dim:dim,month:mon,cmp:mode,rows:src,note:'(Preview Demo)'};
+  var dOrders=dim==='prod'?DEMO_DATA.orders.map(function(o){return {art:o.art,it:o.it,q:o.q,a:Math.round(o.a*mult),po:o.po,spo:o.spo}}):[];
+  var dRecap=dim==='prod'?[0.61,0.65,1.91,0.77,1.0,0.85,0.92,0.88,1.05,0.94,1.12,1.0].map(function(f,mi){
+   var rw=Math.round(61399200*f), q=Math.max(1,Math.round(11*f));
+   return {m:mon.slice(0,4)+'-'+String(mi+1).padStart(2,'0'),raw:rw,val:Math.round(rw/1.11),qty:q};
+  }):[];
+  LIVE={dim:dim,month:mon,cmp:mode,rows:src,orders:dOrders,recap:dRecap,note:'(Preview Demo)'};
   return Promise.resolve(LIVE);
  }
  var rid=++REQ_ID;
@@ -470,7 +487,7 @@ function buildStylesXml(){
   '</border>'+
  '</borders>'+
  '<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>'+
- '<cellXfs count="14">'+
+ '<cellXfs count="15">'+
   '<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>'+
   '<xf numFmtId="0" fontId="1" fillId="2" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf>'+
   '<xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyBorder="1" applyAlignment="1"><alignment horizontal="left" vertical="center"/></xf>'+
@@ -485,6 +502,7 @@ function buildStylesXml(){
   '<xf numFmtId="164" fontId="3" fillId="0" borderId="1" xfId="0" applyNumberFormat="1" applyFont="1" applyBorder="1" applyAlignment="1"><alignment horizontal="right" vertical="center"/></xf>'+
   '<xf numFmtId="164" fontId="4" fillId="0" borderId="1" xfId="0" applyNumberFormat="1" applyFont="1" applyBorder="1" applyAlignment="1"><alignment horizontal="right" vertical="center"/></xf>'+
   '<xf numFmtId="166" fontId="0" fillId="0" borderId="1" xfId="0" applyNumberFormat="1" applyBorder="1" applyAlignment="1"><alignment horizontal="right" vertical="center"/></xf>'+
+  '<xf numFmtId="0" fontId="2" fillId="0" borderId="1" xfId="0" applyFont="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf>'+
  '</cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles>'+
  '</styleSheet>';
 }
@@ -741,66 +759,78 @@ function exportXlsx(){
    series:[{name:'Contribution (Include Tax)',color:'3E4A44',valFormula:"'"+sheetName+"'!$B$2:$B$"+lastData,vals:R.rows.map(function(r){return Math.round(r.val)})}]
   };
  } else if(!R.cmp){
-  var totalP=R.rows.reduce(function(s,r){return s+r.val},0);
-  var totalQtyP=R.rows.reduce(function(s,r){return s+(r.qty||0)},0);
-  var nameT=R.dim==='prod'?T('dimProd').toUpperCase():T('dimSup').toUpperCase();
-  colsSpec=[{min:1,max:1,width:8},{min:2,max:2,width:16},{min:3,max:3,width:38},{min:4,max:4,width:22},{min:5,max:5,width:18},{min:6,max:6,width:16}];
-  rowsXml.push('<row r="1" ht="28" customHeight="1">'+
-   cellXml('A1',T('no').toUpperCase(),1,'s')+
-   cellXml('B1','ARTICLE',1,'s')+
-   cellXml('C1',nameT,1,'s')+
-   cellXml('D1',T('dimDept').toUpperCase(),1,'s')+
-   cellXml('E1',T('qty').toUpperCase(),1,'s')+
-   cellXml('F1',T('valProd').toUpperCase(),1,'s')+
+  var ordList=(liveMatches()&&LIVE.orders&&LIVE.orders.length)?LIVE.orders:R.rows.map(function(r){return {art:r.code||'',it:r.k,q:r.qty||0,a:r.val||0,po:'',spo:''}});
+  var totalP=ordList.reduce(function(s,r){return s+(r.a||0)},0);
+  var totalQtyP=ordList.reduce(function(s,r){return s+(r.q||0)},0);
+  var moVert=moUpper.split('').join('\n');
+  colsSpec=[{min:1,max:1,width:8},{min:2,max:2,width:14},{min:3,max:3,width:42},{min:4,max:4,width:7},{min:5,max:5,width:14},{min:6,max:6,width:14},{min:7,max:7,width:22}];
+  rowsXml.push('<row r="1" ht="24" customHeight="1">'+
+   cellXml('A1','Month',1,'s')+
+   cellXml('B1','Article',1,'s')+
+   cellXml('C1','Description',1,'s')+
+   cellXml('D1','Qty',1,'s')+
+   cellXml('E1','Amount',1,'s')+
+   cellXml('F1','No. PO',1,'s')+
+   cellXml('G1','SPO',1,'s')+
    '</row>');
-  R.rows.forEach(function(r,idx){
-   var rn=idx+2, v=Math.round(r.val);
-   rowsXml.push('<row r="'+rn+'" ht="20" customHeight="1">'+
-    cellXml('A'+rn,idx+1,9,'n')+
-    cellXml('B'+rn,r.code||'',2,'s')+
-    cellXml('C'+rn,r.k,2,'s')+
-    cellXml('D'+rn,r.dp||'',2,'s')+
-    cellXml('E'+rn,r.qty||0,9,'n')+
-    cellXml('F'+rn,v,3,'n')+
+  ordList.forEach(function(r,idx){
+   var rn=idx+2, v=Math.round(r.a||0);
+   rowsXml.push('<row r="'+rn+'" ht="19" customHeight="1">'+
+    cellXml('A'+rn,idx===0?moVert:'',14,idx===0?'s':'e')+
+    cellXml('B'+rn,r.art||'',8,'s')+
+    cellXml('C'+rn,r.it||'',2,'s')+
+    cellXml('D'+rn,r.q||0,9,'n')+
+    cellXml('E'+rn,v,3,'n')+
+    cellXml('F'+rn,r.po||'',8,'s')+
+    cellXml('G'+rn,r.spo||'',8,'s')+
     '</row>');
   });
-  var lastP=R.rows.length+1, sepP=lastP+1, totP=sepP+1;
-  rowsXml.push('<row r="'+sepP+'" ht="12" customHeight="1">'+[1,2,3,4,5,6].map(function(c){return cellXml(colName(c)+sepP,'',2,'e')}).join('')+'</row>');
-  rowsXml.push('<row r="'+totP+'" ht="22" customHeight="1">'+
-   cellXml('A'+totP,'Total',6,'s')+
-   cellXml('B'+totP,'',6,'e')+cellXml('C'+totP,'',6,'e')+cellXml('D'+totP,'',6,'e')+
-   cellXml('E'+totP,{f:'SUM(E2:E'+lastP+')',v:Math.round(totalQtyP)},7,'f')+
-   cellXml('F'+totP,{f:'SUM(F2:F'+lastP+')',v:Math.round(totalP)},7,'f')+
+  var lastP=ordList.length+1, sepP=lastP+1, totP=sepP+1;
+  rowsXml.push('<row r="'+sepP+'" ht="12" customHeight="1">'+
+   cellXml('A'+sepP,'',14,'e')+[2,3,4,5,6,7].map(function(c){return cellXml(colName(c)+sepP,'',2,'e')}).join('')+
    '</row>');
-  merges.push('A'+totP+':D'+totP);
+  merges.push('A2:A'+sepP);
+  rowsXml.push('<row r="'+totP+'" ht="22" customHeight="1">'+
+   cellXml('A'+totP,'',2,'e')+
+   cellXml('B'+totP,'Total',6,'s')+
+   cellXml('C'+totP,'',6,'e')+
+   cellXml('D'+totP,{f:'SUM(D2:D'+lastP+')',v:Math.round(totalQtyP)},7,'f')+
+   cellXml('E'+totP,{f:'SUM(E2:E'+lastP+')',v:Math.round(totalP)},7,'f')+
+   cellXml('F'+totP,'',2,'e')+cellXml('G'+totP,'',2,'e')+
+   '</row>');
+  merges.push('B'+totP+':C'+totP);
 
-  var recHdr=totP+2, recStart=recHdr+1;
+  var recHdr=totP+1, recStart=recHdr+1;
   var mList=(LANG==='en'?MN_EN:MN_ID).slice(0,moIdx+1);
+  var liveRec=(liveMatches()&&LIVE.recap&&LIVE.recap.length)?LIVE.recap:null;
   rowsXml.push('<row r="'+recHdr+'" ht="30" customHeight="1">'+
-   cellXml('D'+recHdr,(LANG==='en'?'Month ':'Bulan ')+"'"+yrShort,1,'s')+
+   cellXml('D'+recHdr,"Month '"+yrShort,1,'s')+
    cellXml('E'+recHdr,'Value\n(Include tax)',1,'s')+
    cellXml('F'+recHdr,'Qty',1,'s')+
    '</row>');
-  var recVals=[], recQtys=[];
+  var recVals=[], recQtys=[], recSumVal=0, recSumQty=0;
   mList.forEach(function(mName,mi){
-   var rr=recStart+mi, isCur=(mi===moIdx);
-   var mv=isCur?Math.round(totalP):0, mq=isCur?Math.round(totalQtyP):0;
+   var rr=recStart+mi, isCur=(mi===moIdx), rc=liveRec?liveRec[mi]:null;
+   var mv=rc?Math.round(rc.val):(isCur?Math.round(totalP/1.11):0);
+   var mq=rc?Math.round(rc.qty):(isCur?Math.round(totalQtyP):0);
    recVals.push(mv); recQtys.push(mq);
-   rowsXml.push('<row r="'+rr+'" ht="20" customHeight="1">'+
+   recSumVal+=mv; recSumQty+=mq;
+   var hasVal=(mv>0||mq>0||isCur);
+   rowsXml.push('<row r="'+rr+'" ht="19" customHeight="1">'+
     cellXml('D'+rr,mName,8,'s')+
-    cellXml('E'+rr,isCur?mv:'',3,isCur?'n':'e')+
-    cellXml('F'+rr,isCur?mq:'',9,isCur?'n':'e')+
+    (isCur?cellXml('E'+rr,{f:'ROUND(E'+totP+'/1.11,0)',v:Math.round(totalP/1.11)},3,'f'):cellXml('E'+rr,hasVal?mv:'',3,hasVal?'n':'e'))+
+    (isCur?cellXml('F'+rr,{f:'D'+totP,v:Math.round(totalQtyP)},9,'f'):cellXml('F'+rr,hasVal?mq:'',9,hasVal?'n':'e'))+
     '</row>');
   });
   var recLast=recStart+mList.length-1, recTot=recLast+1;
   rowsXml.push('<row r="'+recTot+'" ht="22" customHeight="1">'+
    cellXml('D'+recTot,'TOTAL',7,'s')+
-   cellXml('E'+recTot,{f:'SUM(E'+recStart+':E'+recLast+')',v:Math.round(totalP)},7,'f')+
-   cellXml('F'+recTot,{f:'SUM(F'+recStart+':F'+recLast+')',v:Math.round(totalQtyP)},7,'f')+
+   cellXml('E'+recTot,{f:'SUM(E'+recStart+':E'+recLast+')',v:Math.round(recSumVal)},7,'f')+
+   cellXml('F'+recTot,{f:'SUM(F'+recStart+':F'+recLast+')',v:Math.round(recSumQty)},7,'f')+
    '</row>');
 
   customBoxes=[
-   {name:'SalesLineRecap',rid:'rId1',cFrom:0,rFrom:recHdr-1,cTo:3,rTo:Math.max(recTot+2,recHdr+11)}
+   {name:'SalesLineRecap',rid:'rId1',cFrom:0,rFrom:recHdr-1,cTo:3,rTo:Math.max(recTot+1,recHdr+11)}
   ];
   recapLineCfg={
    title:'SALES REPORT '+"'"+yrShort,
@@ -1031,22 +1061,31 @@ function openPreview(){
   drawPieCanvas(document.getElementById('pvC1'),(LANG==='en'?'DEPARTMENT CONTRIBUTION - ':'KONTRIBUSI DEPARTMENT - ')+moUpper+" '"+yrShort,R.rows.map(function(r){return r.k}),R.rows.map(function(r){return Math.round(r.val)}));
   drawLineCanvas(document.getElementById('pvC2'),(LANG==='en'?'DEPARTMENT TREND - ':'TREN DEPARTMENT - ')+moUpper+" '"+yrShort,R.rows.map(function(r){return r.k}),R.rows.map(function(r){return Math.round(r.val)}),null);
  } else if(!R.cmp){
-  var totalP=R.rows.reduce(function(s,r){return s+r.val},0), totalQtyP=R.rows.reduce(function(s,r){return s+(r.qty||0)},0);
-  var nameT=R.dim==='prod'?T('dimProd').toUpperCase():T('dimSup').toUpperCase();
+  var ordList=(liveMatches()&&LIVE.orders&&LIVE.orders.length)?LIVE.orders:R.rows.map(function(r){return {art:r.code||'',it:r.k,q:r.qty||0,a:r.val||0,po:'',spo:''}});
+  var totalP=ordList.reduce(function(s,r){return s+(r.a||0)},0), totalQtyP=ordList.reduce(function(s,r){return s+(r.q||0)},0);
   var mList=(LANG==='en'?MN_EN:MN_ID).slice(0,moIdx+1);
-  html+='<div class="xlWrap"><table class="xlTbl"><thead><tr><th>'+T('no').toUpperCase()+'</th><th>ARTICLE</th><th>'+nameT+'</th><th>'+T('dimDept').toUpperCase()+'</th><th>'+T('qty').toUpperCase()+'</th><th>'+T('valProd').toUpperCase()+'</th></tr></thead><tbody>'+
-   R.rows.map(function(r,i){return '<tr><td class="c">'+(i+1)+'</td><td>'+E(r.code||'')+'</td><td>'+E(r.k)+'</td><td>'+E(r.dp||'')+'</td><td class="c">'+nf(r.qty||0)+'</td><td class="r">'+nf(r.val)+'</td></tr>'}).join('')+
-   '<tr><td class="bld" colspan="4">Total</td><td class="red">'+nf(totalQtyP)+'</td><td class="red">'+nf(totalP)+'</td></tr>'+
+  var liveRec=(liveMatches()&&LIVE.recap&&LIVE.recap.length)?LIVE.recap:null;
+  var recVals=[], recQtys=[], recSumVal=0, recSumQty=0;
+  mList.forEach(function(_,mi){
+   var isC=(mi===moIdx), rc=liveRec?liveRec[mi]:null;
+   var mv=rc?Math.round(rc.val):(isC?Math.round(totalP/1.11):0);
+   var mq=rc?Math.round(rc.qty):(isC?Math.round(totalQtyP):0);
+   recVals.push(mv); recQtys.push(mq); recSumVal+=mv; recSumQty+=mq;
+  });
+  html+='<div class="xlWrap"><table class="xlTbl"><thead><tr><th>Month</th><th>Article</th><th>Description</th><th>Qty</th><th>Amount</th><th>No. PO</th><th>SPO</th></tr></thead><tbody>'+
+   ordList.map(function(r,i){return '<tr>'+(i===0?'<td class="c bld" rowspan="'+(ordList.length+1)+'" style="writing-mode:vertical-rl;text-orientation:upright;letter-spacing:2px">'+E(moUpper)+'</td>':'')+'<td class="c">'+E(r.art||'')+'</td><td>'+E(r.it||'')+'</td><td class="c">'+nf(r.q||0)+'</td><td class="r">'+nf(r.a||0)+'</td><td class="c">'+E(r.po||'')+'</td><td class="c">'+E(r.spo||'')+'</td></tr>'}).join('')+
+   '<tr><td colspan="6" style="height:12px"></td></tr>'+
+   '<tr><td></td><td class="bld" colspan="2">Total</td><td class="red">'+nf(totalQtyP)+'</td><td class="red">'+nf(totalP)+'</td><td></td><td></td></tr>'+
    '</tbody></table></div>'+
    '<div class="pvSplit">'+
     '<div class="pvCard"><canvas id="pvC1" width="440" height="260"></canvas></div>'+
-    '<div class="xlWrap"><table class="xlTbl"><thead><tr><th>'+(LANG==='en'?'Month ':'Bulan ')+"'"+yrShort+'</th><th>Value\n(Include tax)</th><th>Qty</th></tr></thead><tbody>'+
-     mList.map(function(m,mi){var isC=(mi===moIdx);return '<tr><td class="c bld">'+E(m)+'</td><td class="r">'+(isC?nf(totalP):'')+'</td><td class="c">'+(isC?nf(totalQtyP):'')+'</td></tr>'}).join('')+
-     '<tr><td class="red">TOTAL</td><td class="red">'+nf(totalP)+'</td><td class="red">'+nf(totalQtyP)+'</td></tr>'+
+    '<div class="xlWrap"><table class="xlTbl"><thead><tr><th>Month '+"'"+yrShort+'</th><th>Value\n(Include tax)</th><th>Qty</th></tr></thead><tbody>'+
+     mList.map(function(m,mi){var mv=recVals[mi],mq=recQtys[mi],has=(mv>0||mq>0||mi===moIdx);return '<tr><td class="c bld">'+E(m)+'</td><td class="r">'+(has?nf(mv):'')+'</td><td class="c">'+(has?nf(mq):'')+'</td></tr>'}).join('')+
+     '<tr><td class="red">TOTAL</td><td class="red">'+nf(recSumVal)+'</td><td class="red">'+nf(recSumQty)+'</td></tr>'+
     '</tbody></table></div>'+
    '</div>';
   body.innerHTML=html;
-  drawLineCanvas(document.getElementById('pvC1'),'SALES REPORT '+"'"+yrShort,mList,mList.map(function(_,mi){return mi===moIdx?Math.round(totalP):0}),mList.map(function(_,mi){return mi===moIdx?Math.round(totalQtyP):0}));
+  drawLineCanvas(document.getElementById('pvC1'),'SALES REPORT '+"'"+yrShort,mList,recVals,recQtys);
  } else {
   var nameC=R.dim==='dept'?T('dimDept').toUpperCase():(R.dim==='prod'?T('dimProd').toUpperCase():T('dimSup').toUpperCase());
   var curTot=R.rows.reduce(function(s,r){return s+r.val},0), pvTot=R.rows.reduce(function(s,r){return s+r.prev},0), tdTot=curTot-pvTot;
