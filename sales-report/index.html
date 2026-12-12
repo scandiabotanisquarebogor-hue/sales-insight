@@ -28,6 +28,17 @@ header{display:flex;justify-content:space-between;align-items:center;gap:10px;pa
 .srchWrap{flex:1 1 100%;display:flex;align-items:center;height:36px;border:1px solid var(--ln);border-radius:10px;background:var(--inbg);padding:0 10px;gap:7px;color:var(--mu);box-sizing:border-box}
 .srchWrap:focus-within{border-color:var(--ac)}
 .srchWrap svg{flex:none;color:var(--mu)}
+.dpWrap{position:relative;flex:0 0 auto}
+.dpBtn{display:inline-flex;align-items:center;gap:6px;height:36px;border:1px solid var(--ln);border-radius:10px;background:var(--inbg);color:var(--tx);font:inherit;font-size:13px;font-weight:500;padding:0 10px;cursor:pointer;white-space:nowrap}
+.dpBtn.on{border-color:var(--ac);background:var(--soft);color:var(--ac);font-weight:600}
+.dpPop{position:absolute;right:0;top:calc(100% + 6px);width:240px;max-width:calc(100vw - 40px);max-height:280px;overflow:auto;z-index:95;background:var(--cd);border:1px solid var(--ln);border-radius:14px;box-shadow:0 14px 34px rgba(20,40,30,.18);padding:6px}
+.dpHead{display:flex;justify-content:space-between;align-items:center;padding:4px 8px 6px;border-bottom:1px solid var(--ln);margin-bottom:4px;font-size:12px;color:var(--mu);font-weight:600}
+.dpHead button{border:0;background:transparent;color:var(--ac);font:inherit;font-size:12px;font-weight:700;cursor:pointer;padding:2px 4px}
+.dpOpt{display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:8px;font-size:13px;cursor:pointer;user-select:none}
+.dpOpt:hover{background:var(--inbg)}
+.dpOpt input{margin:0;accent-color:var(--ac);width:15px;height:15px;flex:none}
+.prodRow2{display:flex;gap:8px;flex:1 1 100%;align-items:center}
+.prodRow2 .srchWrap{flex:1 1 auto;min-width:0}
 .sbar{flex:1 1 auto;min-width:0;height:100%;border:0;background:transparent;color:var(--tx);font:inherit;font-size:13px;padding:0;outline:none}
 .hl{min-width:0}
 h1{margin:0;font-size:22px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -157,7 +168,7 @@ var TX={
      tryDemo:'Lihat Pratinjau Demo',demoBadge:'Mode Pratinjau Demo — menampilkan data contoh agar tampilan dan ekspor Excel dapat diuji langsung.',
      apiMissing:'Alamat API belum ditemukan. Pastikan config.js tersedia di folder utama atau masuk lewat Dashboard Monitoring.',
      sortNote:'Urutan: selisih turun terbesar dahulu, lalu kenaikan terbesar.',sortVal:'Urutan: nilai terbesar dahulu.',sortPct:'Urutan: persentase terbesar dahulu.',sortQty:'Urutan: jumlah terbesar dahulu.',sortDept:'Urutan: berdasarkan departemen (A–Z).',
-     dimDept:'Departemen',dimProd:'Produk',dimSup:'Pemasok',lang:'Bahasa',theme:'Tema',sys:'Sistem',dark:'Gelap',light:'Terang',back:'Monitoring',ref:'Muat ulang',prevPg:'‹ Sebelumnya',nextPg:'Berikutnya ›',pgOf:'Hal.',refDone:'Data diperbarui'},
+     dimDept:'Departemen',dimProd:'Produk',dimSup:'Pemasok',lang:'Bahasa',theme:'Tema',sys:'Sistem',dark:'Gelap',light:'Terang',back:'Monitoring',ref:'Muat ulang',prevPg:'‹ Sebelumnya',nextPg:'Berikutnya ›',pgOf:'Hal.',allDept:'Semua Departemen',selDept:'Departemen',reset:'Reset',refDone:'Data diperbarui'},
  en:{sub:'Sales report by department and product, with comparison.',tabDept:'By Department',tabProd:'By Product',tabCmp:'Comparison',
      month:'Month',sortBy:'Sort',sortValOpt:'Value',sortPctOpt:'Share (%)',sortQtyOpt:'Qty',sortDeptOpt:'Department',dim:'Dimension',cmp:'Compare',vsLY:'vs Last Year',vsLM:'vs Last Month',
      search:'Search product or code… separate with /',
@@ -169,7 +180,7 @@ var TX={
      tryDemo:'View Demo Preview',demoBadge:'Demo Preview Mode — showing sample data so you can inspect the layout and Excel export.',
      apiMissing:'API address not found. Make sure config.js exists in the root folder or sign in via Dashboard Monitoring.',
      sortNote:'Order: largest decrease first, then largest increase.',sortVal:'Order: highest value first.',sortPct:'Order: highest share (%) first.',sortQty:'Order: highest qty first.',sortDept:'Order: by department (A–Z).',
-     dimDept:'Department',dimProd:'Product',dimSup:'Supplier',lang:'Language',theme:'Theme',sys:'System',dark:'Dark',light:'Light',back:'Monitoring',ref:'Refresh',prevPg:'‹ Previous',nextPg:'Next ›',pgOf:'Page',refDone:'Data refreshed'}
+     dimDept:'Department',dimProd:'Product',dimSup:'Supplier',lang:'Language',theme:'Theme',sys:'System',dark:'Dark',light:'Light',back:'Monitoring',ref:'Refresh',prevPg:'‹ Previous',nextPg:'Next ›',pgOf:'Page',allDept:'All Departments',selDept:'Department',reset:'Reset',refDone:'Data refreshed'}
 };
 function T(k){return (TX[LANG]||TX.id)[k]||k}
 function E(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])})}
@@ -209,7 +220,7 @@ function showToast(msg){
 }
 
 var DEMO=false;
-var TAB='dept', CMP_DIM='dept', CMP_MODE='ly', SORT_BY='val', PROD_PAGE=1, PAGE_SIZE=20, MON=MONTHS.length?MONTHS[MONTHS.length-1].v:'2026-12', PQ='', LIVE=null, LOADING=false, REQ_ID=0;
+var TAB='dept', CMP_DIM='dept', CMP_MODE='ly', SORT_BY='val', DEPT_FILT=[], PROD_PAGE=1, PAGE_SIZE=20, MON=MONTHS.length?MONTHS[MONTHS.length-1].v:'2026-12', PQ='', LIVE=null, LOADING=false, REQ_ID=0;
 var TK='', API=(window.API_URL||'').trim();
 try{
  TK=localStorage.getItem('si_tk')||'';
@@ -292,8 +303,24 @@ function mnToggle(e){
  document.getElementById('menuBtn').setAttribute('aria-expanded',String(open));
 }
 function mnClose(){document.getElementById('mnPop').hidden=true;document.getElementById('menuBtn').setAttribute('aria-expanded','false')}
-document.addEventListener('click',function(e){if(!e.target.closest('.mnWrap'))mnClose()});
-document.addEventListener('keydown',function(e){if(e.key==='Escape')mnClose()});
+function dpClose(){var p=document.getElementById('dpPop');if(p)p.hidden=true}
+function deptListNow(){
+ var base=liveMatches()?(LIVE.rows||[]):[], m={};
+ base.forEach(function(r){var d=String(r.dp||'').trim();if(d)m[d]=1;});
+ return Object.keys(m).sort();
+}
+function renderDeptPop(){
+ var pop=document.getElementById('dpPop'), btn=document.getElementById('dpBtn');
+ if(!pop||!btn) return;
+ var depts=deptListNow();
+ var dpLbl=DEPT_FILT.length===0?T('dimDept'):(DEPT_FILT.length===1?DEPT_FILT[0]:(T('selDept')+' ('+DEPT_FILT.length+')'));
+ btn.className='dpBtn'+(DEPT_FILT.length?' on':'');
+ btn.querySelector('span').textContent=dpLbl;
+ pop.innerHTML='<div class="dpHead"><span>'+T('selDept')+'</span>'+(DEPT_FILT.length?'<button type="button" id="dpReset">'+T('reset')+'</button>':'')+'</div>'+
+  (depts.length?depts.map(function(d){var chk=DEPT_FILT.indexOf(d)>=0?' checked':'';return '<label class="dpOpt"><input type="checkbox" value="'+E(d)+'"'+chk+'><span>'+E(d)+'</span></label>'}).join(''):'<div style="padding:8px;font-size:12.5px;color:var(--mu)">'+T('noData')+'</div>');
+}
+document.addEventListener('click',function(e){if(!e.target.closest('.mnWrap'))mnClose();if(!e.target.closest('.dpWrap'))dpClose()});
+document.addEventListener('keydown',function(e){if(e.key==='Escape'){mnClose();dpClose()}});
 document.addEventListener('pointerdown',function(e){if(!e.target.closest('.mnWrap'))mnClose()},true);
 
 document.getElementById('langSeg').addEventListener('click',function(e){var b=e.target.closest('[data-lang]');if(!b)return;LANG=b.dataset.lang;try{localStorage.setItem('si_lang',LANG)}catch(x){}applyStatic();renderChrome();renderBody()});
@@ -344,7 +371,7 @@ function loadLive(force){
   }):[];
   var dYrProd=dim==='prod'?[0.61,0.65,1.91,0.77,1.0,0.85,0.92,0.88,1.05,0.94,1.12,1.0].reduce(function(acc,f,mi){
    var mk=mon.slice(0,4)+'-'+String(mi+1).padStart(2,'0');
-   DEMO_DATA.orders.forEach(function(o){acc.push({m:mk,art:o.art,it:o.it,q:Math.max(1,Math.round(o.q*f)),a:Math.round(o.a*f)})});
+   DEMO_DATA.prod.forEach(function(o){acc.push({m:mk,art:o.code,it:o.k,dp:o.dp||'',q:Math.max(1,Math.round(o.qty*f)),a:Math.round(o.val*f)})});
    return acc;
   },[]):[];
   LIVE={dim:dim,month:mon,cmp:mode,rows:src,orders:dOrders,recap:dRecap,yrProd:dYrProd,note:'(Preview Demo)'};
@@ -377,7 +404,10 @@ function rowsFor(){
  var dim=dimNow(), cmp=TAB==='cmp';
  var base=liveMatches()?(LIVE.rows||[]):[];
  var rows=base.map(function(r){return {k:r.k,code:r.code||'',dp:r.dp||'',qty:r.qty||0,val:r.val||0,prev:r.prev||0,diff:(r.val||0)-(r.prev||0)}});
- if(TAB==='prod'&&PQ) rows=rows.filter(function(r){return cocok(r.k+' '+r.code,PQ)});
+ if(TAB==='prod'){
+  if(PQ) rows=rows.filter(function(r){return cocok(r.k+' '+r.code,PQ)});
+  if(DEPT_FILT.length) rows=rows.filter(function(r){return DEPT_FILT.indexOf(r.dp||'')>=0});
+ }
  if(!cmp){
   var tot=rows.reduce(function(s,r){return s+r.val},0);
   if(SORT_BY==='dept'){
@@ -417,7 +447,10 @@ function ctlHtml(){
    :('<option value="pct"'+(SORT_BY==='pct'?' selected':'')+'>'+T('sortPctOpt')+'</option>')
   )+'</select></span>';
  if(TAB==='prod'){
-  return mo+sb+'<span class="srchWrap">'+icSrch+'<input class="sbar" id="pq" type="search" placeholder="'+T('search')+'" value="'+E(PQ)+'"></span>';
+  var icFilt='<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h18l-7 8v5l-4 2v-7L3 5z"/></svg>';
+  var dpLbl=DEPT_FILT.length===0?T('dimDept'):(DEPT_FILT.length===1?DEPT_FILT[0]:(T('selDept')+' ('+DEPT_FILT.length+')'));
+  return mo+sb+'<div class="prodRow2"><span class="srchWrap">'+icSrch+'<input class="sbar" id="pq" type="search" placeholder="'+T('search')+'" value="'+E(PQ)+'"></span>'+
+   '<div class="dpWrap" id="dpWrap"><button type="button" id="dpBtn" class="dpBtn'+(DEPT_FILT.length?' on':'')+'">'+icFilt+'<span>'+E(dpLbl)+'</span></button><div class="dpPop" id="dpPop" hidden></div></div></div>';
  }
  if(TAB!=='cmp') return mo+sb;
  return mo+
@@ -767,30 +800,39 @@ function buildDrawingXml(anchorColFrom,anchorColTo,anchorRowTo,boxes){
  mkAnchor(2,'SalesChart','rId1',anchorColFrom,0,anchorColTo,anchorRowTo)+
  '</xdr:wsDr>';
 }
+function cleanPo(raw){
+ return String(raw||'').split(',').map(function(part){
+  var p=part.trim(); if(!p||p==='-') return '';
+  var m=/\b(MGR-[A-Z0-9-]+)\b/i.exec(p);
+  if(m) return m[1].toUpperCase();
+  return p.replace(/\s+(?:KIRIM\s+)?\d{1,2}\s+[A-Z]+\s+\d{4}.*$/i,'').trim();
+ }).filter(Boolean).filter(function(v,i,a){return a.indexOf(v)===i}).join(', ');
+}
 function prodExportData(R,yr,moIdx){
- var q=TAB==='prod'?String(PQ||'').trim():'';
+ var q=TAB==='prod'?String(PQ||'').trim():'', hasF=!!(q||(TAB==='prod'&&DEPT_FILT.length));
  var ordRaw=(liveMatches()&&LIVE.orders)?LIVE.orders:[];
  var poMap={}, spoMap={};
  ordRaw.forEach(function(o){
   var k=String(o.art||o.it||'').trim().toUpperCase();
   if(!k) return;
-  if(o.po){if(!poMap[k])poMap[k]=[]; if(poMap[k].indexOf(o.po)<0)poMap[k].push(o.po);}
+  if(o.po){var cp=cleanPo(o.po);if(cp){if(!poMap[k])poMap[k]=[];cp.split(', ').forEach(function(x){if(poMap[k].indexOf(x)<0)poMap[k].push(x);});}}
   if(o.spo){if(!spoMap[k])spoMap[k]=[]; if(spoMap[k].indexOf(o.spo)<0)spoMap[k].push(o.spo);}
  });
  var ordList=R.rows.map(function(r){
   var k=String(r.code||r.k||'').trim().toUpperCase();
-  return {art:r.code||'',it:r.k,q:r.qty||0,a:r.val||0,po:(poMap[k]||[]).join(', '),spo:(spoMap[k]||[]).join(', ')};
+  return {art:r.code||'',it:r.k,q:r.qty||0,a:r.val||0,po:(poMap[k]||[]).join(', ')||'CNC',spo:(spoMap[k]||[]).join(', ')};
  });
  var totalP=ordList.reduce(function(s,r){return s+(r.a||0)},0);
  var totalQtyP=ordList.reduce(function(s,r){return s+(r.q||0)},0);
  var yrShort=yr.slice(-2);
  var mList=(LANG==='en'?MN_EN:MN_ID).slice(0,moIdx+1);
- var liveRec=(!q&&liveMatches()&&LIVE.recap&&LIVE.recap.length)?LIVE.recap:null;
- var yp=(q&&liveMatches()&&LIVE.yrProd&&LIVE.yrProd.length)?LIVE.yrProd:null;
+ var liveRec=(!hasF&&liveMatches()&&LIVE.recap&&LIVE.recap.length)?LIVE.recap:null;
+ var yp=(hasF&&liveMatches()&&LIVE.yrProd&&LIVE.yrProd.length)?LIVE.yrProd:null;
  var ypMap={};
  if(yp){
   yp.forEach(function(x){
-   if(!cocok((x.it||'')+' '+(x.art||''),q)) return;
+   if(q&&!cocok((x.it||'')+' '+(x.art||''),q)) return;
+   if(TAB==='prod'&&DEPT_FILT.length&&DEPT_FILT.indexOf(x.dp||'')<0) return;
    var rc=ypMap[x.m]||(ypMap[x.m]={raw:0,qty:0});
    rc.raw+=(x.a||0); rc.qty+=(x.q||0);
   });
@@ -803,7 +845,7 @@ function prodExportData(R,yr,moIdx){
   else if(yp){var rc=ypMap[mk];mv=rc?Math.round(rc.raw/1.11):0;mq=rc?Math.round(rc.qty):0;}
   recVals.push(mv); recQtys.push(mq); recSumVal+=mv; recSumQty+=mq;
  });
- var title=q?q.toUpperCase():('SALES REPORT '+"'"+yrShort);
+ var title=q?q.toUpperCase():(DEPT_FILT.length?DEPT_FILT.join(', '):('SALES REPORT '+"'"+yrShort));
  return {ordList:ordList,totalP:totalP,totalQtyP:totalQtyP,mList:mList,recVals:recVals,recQtys:recQtys,recSumVal:recSumVal,recSumQty:recSumQty,title:title};
 }
 function exportXlsx(){
@@ -878,7 +920,7 @@ function exportXlsx(){
     cellXml('C'+rn,r.it||'',2,'s')+
     cellXml('D'+rn,r.q||0,9,'n')+
     cellXml('E'+rn,v,3,'n')+
-    cellXml('F'+rn,r.po||'',8,'s')+
+    cellXml('F'+rn,r.po||'CNC',8,'s')+
     cellXml('G'+rn,r.spo||'',8,'s')+
     '</row>');
   });
@@ -1162,7 +1204,7 @@ function renderPreview(){
    var st=(PV_TBL_PAGE-1)*PAGE_SIZE, slice=ordList.slice(st,st+PAGE_SIZE);
    var pagerHtml=totPg>1?('<div class="pager" style="border-radius:10px;border:1px solid var(--ln)"><button class="btn" type="button" id="pvPgPrev"'+(PV_TBL_PAGE<=1?' disabled':'')+'>'+T('prevPg')+'</button><span>'+T('pgOf')+' <b>'+PV_TBL_PAGE+'</b> / '+totPg+' ('+ordList.length+' '+T('items')+')</span><button class="btn" type="button" id="pvPgNext"'+(PV_TBL_PAGE>=totPg?' disabled':'')+'>'+T('nextPg')+'</button></div>'):'';
    body.innerHTML='<div class="xlWrap"><table class="xlTbl"><thead><tr><th>Month</th><th>Article</th><th>Description</th><th>Qty</th><th>Amount</th><th>No. PO</th><th>SPO</th></tr></thead><tbody>'+
-    slice.map(function(r,i){return '<tr>'+(i===0?'<td class="c bld" rowspan="'+slice.length+'" style="writing-mode:vertical-rl;text-orientation:upright;letter-spacing:2px">'+E(moUpper)+'</td>':'')+'<td class="c">'+E(r.art||'')+'</td><td>'+E(r.it||'')+'</td><td class="c">'+nf(r.q||0)+'</td><td class="r">'+nf(r.a||0)+'</td><td class="c">'+E(r.po||'')+'</td><td class="c">'+E(r.spo||'')+'</td></tr>'}).join('')+
+    slice.map(function(r,i){return '<tr>'+(i===0?'<td class="c bld" rowspan="'+slice.length+'" style="writing-mode:vertical-rl;text-orientation:upright;letter-spacing:2px">'+E(moUpper)+'</td>':'')+'<td class="c">'+E(r.art||'')+'</td><td>'+E(r.it||'')+'</td><td class="c">'+nf(r.q||0)+'</td><td class="r">'+nf(r.a||0)+'</td><td class="c">'+E(r.po||'CNC')+'</td><td class="c">'+E(r.spo||'')+'</td></tr>'}).join('')+
     '<tr><td></td><td class="bld" colspan="2">Total</td><td class="red">'+nf(totalQtyP)+'</td><td class="red">'+nf(totalP)+'</td><td></td><td></td></tr>'+
     '</tbody></table></div>'+pagerHtml;
   } else {
@@ -1208,7 +1250,23 @@ function bindEvents(){
  document.getElementById('ctl').addEventListener('input',function(e){
   if(e.target.id==='pq'){PQ=e.target.value;PROD_PAGE=1;renderBody();}
  });
+ document.getElementById('ctl').addEventListener('click',function(e){
+  if(e.target.closest('#dpBtn')){
+   var pop=document.getElementById('dpPop');
+   if(pop){renderDeptPop();pop.hidden=!pop.hidden;}
+   return;
+  }
+  if(e.target.id==='dpReset'){
+   DEPT_FILT=[]; PROD_PAGE=1; renderDeptPop(); renderBody(); return;
+  }
+ });
  document.getElementById('ctl').addEventListener('change',function(e){
+  if(e.target.closest('#dpPop')&&e.target.type==='checkbox'){
+   var val=e.target.value, idx=DEPT_FILT.indexOf(val);
+   if(e.target.checked&&idx<0) DEPT_FILT.push(val);
+   else if(!e.target.checked&&idx>=0) DEPT_FILT.splice(idx,1);
+   PROD_PAGE=1; renderDeptPop(); renderBody(); return;
+  }
   if(e.target.id==='mon'){MON=e.target.value;PROD_PAGE=1;refresh();return;}
   if(e.target.id==='sortBy'){SORT_BY=e.target.value;PROD_PAGE=1;renderBody();return;}
   if(e.target.id==='dim'){CMP_DIM=e.target.value;refresh();return;}
