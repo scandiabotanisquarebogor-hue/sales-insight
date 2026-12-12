@@ -899,29 +899,45 @@ function cleanPo(raw){
 function prodExportData(R,yr,moIdx){
  var q=TAB==='prod'?String(PQ||'').trim():'', supKw=TAB==='prod'?supFilterKeywords():'', hasF=!!(q||(TAB==='prod'&&(DEPT_FILT.length||SUP_FILT.length)));
  var ordRaw=(liveMatches()&&LIVE.orders)?LIVE.orders:[];
- var dpMap={};
+ var dpMap={}, ordByKey={};
  R.rows.forEach(function(r){
   var k=String(r.code||r.k||'').trim().toUpperCase();
   if(k) dpMap[k]=r.dp||'';
  });
- var ordList=[];
- if(ordRaw.length){
-  ordRaw.forEach(function(o){
-   var k=String(o.art||o.it||'').trim().toUpperCase();
-   var dp=o.dp||dpMap[k]||'';
-   var hay=(o.it||'')+' '+(o.art||'');
-   if(q&&!cocok(hay,q)) return;
-   if(TAB==='prod'&&DEPT_FILT.length&&DEPT_FILT.indexOf(dp)<0) return;
-   if(supKw&&!cocok(hay,supKw)) return;
-   ordList.push({art:o.art||'',it:o.it||'',dp:dp,q:o.q||0,a:o.a||0,po:cleanPo(o.po)||'CNC',spo:o.spo||''});
+ ordRaw.forEach(function(o){
+  var k=String(o.art||o.it||'').trim().toUpperCase();
+  var kName=String(o.it||'').trim().toUpperCase();
+  var dp=o.dp||dpMap[k]||dpMap[kName]||'';
+  var hay=(o.it||'')+' '+(o.art||'');
+  if(q&&!cocok(hay,q)) return;
+  if(TAB==='prod'&&DEPT_FILT.length&&DEPT_FILT.indexOf(dp)<0) return;
+  if(supKw&&!cocok(hay,supKw)) return;
+  var item={art:o.art||'',it:o.it||'',dp:dp,q:o.q||0,a:o.a||0,po:cleanPo(o.po)||'CNC',spo:o.spo||''};
+  var bucketKey=dpMap[k]!==undefined?k:(dpMap[kName]!==undefined?kName:(k||kName));
+  if(!ordByKey[bucketKey]) ordByKey[bucketKey]=[];
+  ordByKey[bucketKey].push(item);
+ });
+ var ordList=[], usedKeys={};
+ R.rows.forEach(function(r){
+  var k=String(r.code||r.k||'').trim().toUpperCase();
+  var list=ordByKey[k]||[];
+  usedKeys[k]=true;
+  var ordQty=0, ordAmt=0;
+  list.forEach(function(item){
+   ordQty+=(item.q||0); ordAmt+=(item.a||0);
+   ordList.push(item);
   });
-  if(SORT_BY==='dept') ordList.sort(function(a,b){return String(a.dp||'').localeCompare(String(b.dp||''))||(b.a-a.a)});
-  else if(SORT_BY==='qty') ordList.sort(function(a,b){return (b.q-a.q)||(b.a-a.a)});
- } else {
-  ordList=R.rows.map(function(r){
-   return {art:r.code||'',it:r.k,dp:r.dp||'',q:r.qty||0,a:r.val||0,po:'CNC',spo:''};
-  });
- }
+  var remQty=(r.qty||0)-ordQty;
+  if(remQty>0){
+   var unit=(r.qty>0)?((r.val||0)/r.qty):0;
+   var remAmt=(r.val||0)-ordAmt;
+   if(remAmt<=0&&unit>0) remAmt=Math.round(unit*remQty);
+   ordList.push({art:r.code||'',it:r.k,dp:r.dp||'',q:remQty,a:remAmt,po:'Stok Toko',spo:'CNC'});
+  }
+ });
+ Object.keys(ordByKey).forEach(function(k){
+  if(!usedKeys[k]) ordByKey[k].forEach(function(item){ordList.push(item)});
+ });
  var totalP=ordList.reduce(function(s,r){return s+(r.a||0)},0);
  var totalQtyP=ordList.reduce(function(s,r){return s+(r.q||0)},0);
  var yrShort=yr.slice(-2);
