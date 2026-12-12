@@ -188,7 +188,7 @@ var TX={
      tryDemo:'Lihat Pratinjau Demo',demoBadge:'Mode Pratinjau Demo — menampilkan data contoh agar tampilan dan ekspor Excel dapat diuji langsung.',
      apiMissing:'Alamat API belum ditemukan. Pastikan config.js tersedia di folder utama atau masuk lewat Dashboard Monitoring.',
      sortNote:'Urutan: selisih turun terbesar dahulu, lalu kenaikan terbesar.',sortVal:'Urutan: nilai terbesar dahulu.',sortPct:'Urutan: persentase terbesar dahulu.',sortQty:'Urutan: jumlah terbesar dahulu.',sortDept:'Urutan: berdasarkan departemen (A–Z).',
-     dimDept:'Departemen',dimProd:'Produk',dimSup:'Pemasok',lang:'Bahasa',theme:'Tema',sys:'Sistem',dark:'Gelap',light:'Terang',back:'Monitoring',ref:'Muat ulang',prevPg:'‹ Sebelumnya',nextPg:'Berikutnya ›',pgOf:'Hal.',allDept:'Semua Departemen',selDept:'Departemen',selSup:'Supplier',addSup:'+ Tambah Supplier',editSup:'Edit',supName:'Nama Supplier',supKw:'Keyword (pisah dengan /)',supNamePh:'Contoh: Anugerah',supKwPh:'Contoh: Annlide/Anderson/Aiden/Sean',save:'Simpan',cancel:'Batal',del:'Hapus',reset:'Reset',refDone:'Data diperbarui'},
+     dimDept:'Departemen',dimProd:'Produk',dimSup:'Pemasok',lang:'Bahasa',theme:'Tema',sys:'Sistem',dark:'Gelap',light:'Terang',back:'Monitoring',ref:'Muat ulang',prevPg:'‹ Sebelumnya',nextPg:'Berikutnya ›',pgOf:'Hal.',allDept:'Semua Departemen',selDept:'Departemen',selSup:'Supplier',addSup:'+ Tambah Supplier',editSup:'Edit',supName:'Nama Supplier',supKw:'Keyword (pisah dengan /)',supNamePh:'Contoh: Anugerah',supKwPh:'Contoh: Annlide/Anderson/Aiden/Sean',save:'Simpan',cancel:'Batal',del:'Hapus',supSaved:'Keyword supplier tersimpan',supSyncErr:'Gagal sinkron ke server',reset:'Reset',refDone:'Data diperbarui'},
  en:{sub:'Sales report by department and product, with comparison.',tabDept:'By Department',tabProd:'By Product',tabCmp:'Comparison',
      month:'Month',sortBy:'Sort',sortValOpt:'Value',sortPctOpt:'Share (%)',sortQtyOpt:'Qty',sortDeptOpt:'Department',dim:'Dimension',cmp:'Compare',vsLY:'vs Last Year',vsLM:'vs Last Month',
      search:'Search product or code… separate with /',
@@ -200,7 +200,7 @@ var TX={
      tryDemo:'View Demo Preview',demoBadge:'Demo Preview Mode — showing sample data so you can inspect the layout and Excel export.',
      apiMissing:'API address not found. Make sure config.js exists in the root folder or sign in via Dashboard Monitoring.',
      sortNote:'Order: largest decrease first, then largest increase.',sortVal:'Order: highest value first.',sortPct:'Order: highest share (%) first.',sortQty:'Order: highest qty first.',sortDept:'Order: by department (A–Z).',
-     dimDept:'Department',dimProd:'Product',dimSup:'Supplier',lang:'Language',theme:'Theme',sys:'System',dark:'Dark',light:'Light',back:'Monitoring',ref:'Refresh',prevPg:'‹ Previous',nextPg:'Next ›',pgOf:'Page',allDept:'All Departments',selDept:'Department',selSup:'Supplier',addSup:'+ Add Supplier',editSup:'Edit',supName:'Supplier Name',supKw:'Keywords (separate with /)',supNamePh:'e.g. Anugerah',supKwPh:'e.g. Annlide/Anderson/Aiden/Sean',save:'Save',cancel:'Cancel',del:'Delete',reset:'Reset',refDone:'Data refreshed'}
+     dimDept:'Department',dimProd:'Product',dimSup:'Supplier',lang:'Language',theme:'Theme',sys:'System',dark:'Dark',light:'Light',back:'Monitoring',ref:'Refresh',prevPg:'‹ Previous',nextPg:'Next ›',pgOf:'Page',allDept:'All Departments',selDept:'Department',selSup:'Supplier',addSup:'+ Add Supplier',editSup:'Edit',supName:'Supplier Name',supKw:'Keywords (separate with /)',supNamePh:'e.g. Anugerah',supKwPh:'e.g. Annlide/Anderson/Aiden/Sean',save:'Save',cancel:'Cancel',del:'Delete',supSaved:'Supplier keywords saved',supSyncErr:'Server sync failed',reset:'Reset',refDone:'Data refreshed'}
 };
 function T(k){return (TX[LANG]||TX.id)[k]||k}
 function E(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])})}
@@ -244,11 +244,34 @@ var DEMO=false;
 var DEFAULT_SUPS=[{name:'Sleep&Dream',kw:'Sleep&Dream'},{name:'Comforta',kw:'Comforta'},{name:'Ocean',kw:'Ocean'},{name:'The Luxe',kw:'The Luxe'},{name:'Anugerah',kw:'Annlide/Anderson/Aiden/Sean'}];
 var SUP_RULES=(function(){try{var r=JSON.parse(localStorage.getItem('si_sup_rules')||'null');if(Array.isArray(r)&&r.length)return r;}catch(e){}return DEFAULT_SUPS.map(function(x){return {name:x.name,kw:x.kw}})})();
 var SUP_DELETED=(function(){try{var d=JSON.parse(localStorage.getItem('si_sup_deleted')||'null');if(Array.isArray(d))return d;}catch(e){}return []})();
-function saveSupRules(pushServer){
- try{localStorage.setItem('si_sup_rules',JSON.stringify(SUP_RULES));localStorage.setItem('si_sup_deleted',JSON.stringify(SUP_DELETED))}catch(e){}
+function saveSupRules(pushServer,isUserEdit){
+ try{
+  localStorage.setItem('si_sup_rules',JSON.stringify(SUP_RULES));
+  localStorage.setItem('si_sup_deleted',JSON.stringify(SUP_DELETED));
+  if(isUserEdit) localStorage.setItem('si_sup_custom','1');
+ }catch(e){}
  if(pushServer!==false&&!DEMO&&TK&&API){
-  callApi('saveSupRules',[TK,{rules:SUP_RULES,deleted:SUP_DELETED}]).catch(function(){});
+  callApi('saveSupRules',[TK,{rules:SUP_RULES,deleted:SUP_DELETED}]).then(function(){
+   if(isUserEdit) showToast(T('supSaved'));
+  }).catch(function(err){
+   if(isUserEdit) showToast(T('supSyncErr')+': '+(err&&err.message?err.message:'error'));
+  });
  }
+}
+function fetchSupRules(){
+ if(DEMO||!TK||!API) return;
+ callApi('getSupRules',[TK]).then(function(srv){
+  if(srv&&Array.isArray(srv.rules)&&srv.rules.length){
+   var before=JSON.stringify(SUP_RULES);
+   SUP_RULES=srv.rules.map(function(x){return {name:x.name,kw:x.kw}});
+   if(Array.isArray(srv.deleted)) SUP_DELETED=srv.deleted.slice();
+   saveSupRules(false,false);
+   if(before!==JSON.stringify(SUP_RULES)){
+    renderSupPop();
+    if(SUP_FILT.length) renderBody();
+   }
+  }
+ }).catch(function(){});
 }
 var TAB='dept', CMP_DIM='dept', CMP_MODE='ly', SORT_BY='val', DEPT_FILT=[], SUP_FILT=[], SP_EDIT=null, PROD_PAGE=1, PAGE_SIZE=20, MON=MONTHS.length?MONTHS[MONTHS.length-1].v:'2026-12', PQ='', LIVE=null, LOADING=false, REQ_ID=0;
 var TK='', API=(window.API_URL||'').trim();
@@ -349,11 +372,11 @@ function syncAutoSuppliers(){
  if(srv&&Array.isArray(srv.rules)&&srv.rules.length){
   SUP_RULES=srv.rules.map(function(x){return {name:x.name,kw:x.kw}});
   if(Array.isArray(srv.deleted)) SUP_DELETED=srv.deleted.slice();
-  saveSupRules(false);
+  saveSupRules(false,false);
  } else if(!DEMO&&TK&&API){
-  var hasLocal=false;
-  try{hasLocal=!!localStorage.getItem('si_sup_rules');}catch(e){}
-  if(hasLocal) saveSupRules(true);
+  var isCustom=false;
+  try{isCustom=localStorage.getItem('si_sup_custom')==='1';}catch(e){}
+  if(isCustom) saveSupRules(true,false);
  }
  if(!Array.isArray(LIVE.suppliers)) return;
  var changed=false;
@@ -364,7 +387,7 @@ function syncAutoSuppliers(){
   var exists=SUP_RULES.some(function(x){return x.name.toLowerCase()===nm.toLowerCase()});
   if(!exists){SUP_RULES.push({name:nm,kw:nm});changed=true;}
  });
- if(changed) saveSupRules(!!(srv&&Array.isArray(srv.rules)&&srv.rules.length));
+ if(changed) saveSupRules(false,false);
 }
 function supFilterKeywords(){
  if(!SUP_FILT.length) return '';
@@ -1400,7 +1423,7 @@ function bindEvents(){
   if(e.target.closest('#spBtn')){
    dpClose();
    var sp=document.getElementById('spPop');
-   if(sp){SP_EDIT=null;renderSupPop();sp.hidden=!sp.hidden;if(!sp.hidden)fitPop(document.getElementById('spBtn'),sp);}
+   if(sp){SP_EDIT=null;renderSupPop();sp.hidden=!sp.hidden;if(!sp.hidden){fitPop(document.getElementById('spBtn'),sp);fetchSupRules();}}
    return;
   }
   if(e.target.id==='spReset'){
@@ -1437,7 +1460,7 @@ function bindEvents(){
      var fi=SUP_FILT.indexOf(oldNm); if(fi>=0) SUP_FILT[fi]=nm;
     }
    }
-   saveSupRules(); SP_EDIT=null; PROD_PAGE=1; renderSupPop(); renderBody(); return;
+   saveSupRules(true,true); SP_EDIT=null; PROD_PAGE=1; renderSupPop(); renderBody(); return;
   }
   if(e.target.id==='spDelBtn'){
    e.stopPropagation();
@@ -1445,7 +1468,7 @@ function bindEvents(){
    SUP_RULES=SUP_RULES.filter(function(x){return x.name!==delNm});
    SUP_FILT=SUP_FILT.filter(function(x){return x!==delNm});
    if(delNm&&SUP_DELETED.indexOf(delNm.toLowerCase())<0) SUP_DELETED.push(delNm.toLowerCase());
-   saveSupRules(); SP_EDIT=null; PROD_PAGE=1; renderSupPop(); renderBody(); return;
+   saveSupRules(true,true); SP_EDIT=null; PROD_PAGE=1; renderSupPop(); renderBody(); return;
   }
  });
  document.getElementById('ctl').addEventListener('change',function(e){
