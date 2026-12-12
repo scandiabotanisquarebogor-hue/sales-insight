@@ -211,6 +211,7 @@ var NOW=new Date(), CUR_Y=NOW.getFullYear(), CUR_M=NOW.getMonth()+1;
 var MONTHS=(function(){
   var list=[], endY=Math.max(2026,CUR_Y);
   for(var y=2026;y<=endY;y++){
+    list.push({v:y+'-ALL',id:'Semua Bulan '+y,en:'All Months '+y});
     var maxM=(y===CUR_Y)?CUR_M:12;
     for(var m=1;m<=maxM;m++){
       list.push({v:y+'-'+String(m).padStart(2,'0'),id:MN_ID[m-1]+' '+y,en:MN_EN[m-1]+' '+y});
@@ -443,7 +444,7 @@ function loadLive(force){
  var dim=dimNow(), mon=MON, mode=CMP_MODE, ck=cacheKey(dim,mon,mode);
  if(DEMO){
   LOADING=false;
-  var mult=MON==='2026-12'?1:(MON==='2026-11'?0.92:0.86);
+  var isAllMon=/-ALL$/i.test(MON), mult=isAllMon?11.5:(MON==='2026-12'?1:(MON==='2026-11'?0.92:0.86));
   var src=(DEMO_DATA[dim]||DEMO_DATA.dept).map(function(x){
    return {k:x.k,code:x.code||'',dp:x.dp||'',qty:Math.round((x.qty||0)*mult),val:Math.round((x.val||0)*mult),prev:Math.round((x.prev||0)*(mode==='lm'?0.95:1))};
   });
@@ -896,7 +897,7 @@ function cleanPo(raw){
   return p.replace(/\s+(?:KIRIM\s+)?\d{1,2}\s+[A-Z]+\s+\d{4}.*$/i,'').trim();
  }).filter(Boolean).filter(function(v,i,a){return a.indexOf(v)===i}).join(', ');
 }
-function prodExportData(R,yr,moIdx){
+function prodExportData(R,yr,moIdx,isAllMon){
  var q=TAB==='prod'?String(PQ||'').trim():'', supKw=TAB==='prod'?supFilterKeywords():'', hasF=!!(q||(TAB==='prod'&&(DEPT_FILT.length||SUP_FILT.length)));
  var ordRaw=(liveMatches()&&LIVE.orders)?LIVE.orders:[];
  var dpMap={}, ordByKey={};
@@ -956,7 +957,7 @@ function prodExportData(R,yr,moIdx){
  }
  var recVals=[], recQtys=[], recSumVal=0, recSumQty=0;
  mList.forEach(function(_,mi){
-  var mk=yr+'-'+String(mi+1).padStart(2,'0'), isC=(mi===moIdx), mv=0, mq=0;
+  var mk=yr+'-'+String(mi+1).padStart(2,'0'), isC=(!isAllMon&&mi===moIdx), mv=0, mq=0;
   if(isC){mv=Math.round(totalP/1.11);mq=Math.round(totalQtyP);}
   else if(liveRec&&liveRec[mi]){mv=Math.round(liveRec[mi].val);mq=Math.round(liveRec[mi].qty);}
   else if(yp){var rc=ypMap[mk];mv=rc?Math.round(rc.raw/1.11):0;mq=rc?Math.round(rc.qty):0;}
@@ -968,8 +969,8 @@ function prodExportData(R,yr,moIdx){
 function exportXlsx(){
  var R=rowsFor();
  if(!R.rows.length){showToast(T('noData'));return;}
- var monParts=MON.split('-'), yr=monParts[0]||String(CUR_Y), moIdx=Math.max(0,Math.min(11,Number(monParts[1]||1)-1));
- var moUpper=(LANG==='en'?MN_EN[moIdx]:MN_ID[moIdx]).toUpperCase(), yrShort=yr.slice(-2);
+ var monParts=MON.split('-'), yr=monParts[0]||String(CUR_Y), isAllMon=/-ALL$/i.test(MON), moIdx=isAllMon?11:Math.max(0,Math.min(11,Number(monParts[1]||1)-1));
+ var moUpper=isAllMon?(LANG==='en'?'ALL MONTHS':'SEMUA BULAN'):(LANG==='en'?MN_EN[moIdx]:MN_ID[moIdx]).toUpperCase(), yrShort=yr.slice(-2);
  var now=new Date(), updDay=String(now.getDate()).padStart(2,'0');
  var updMo=(LANG==='en'?MN_EN[now.getMonth()]:MN_ID[now.getMonth()]).toUpperCase();
  var updTime=String(now.getHours()).padStart(2,'0')+'.'+String(now.getMinutes()).padStart(2,'0');
@@ -1016,7 +1017,7 @@ function exportXlsx(){
    series:[{name:'Contribution (Include Tax)',color:'3E4A44',valFormula:"'"+sheetName+"'!$B$2:$B$"+lastData,vals:R.rows.map(function(r){return Math.round(r.val)})}]
   };
  } else if(!R.cmp){
-  var pd=prodExportData(R,yr,moIdx), ordList=pd.ordList, totalP=pd.totalP, totalQtyP=pd.totalQtyP;
+  var pd=prodExportData(R,yr,moIdx,isAllMon), ordList=pd.ordList, totalP=pd.totalP, totalQtyP=pd.totalQtyP;
   if(!ordList.length){showToast(T('noData'));return;}
   var moVert=moUpper.split('').join('\n');
   colsSpec=[{min:1,max:1,width:8},{min:2,max:2,width:14},{min:3,max:3,width:42},{min:4,max:4,width:7},{min:5,max:5,width:14},{min:6,max:6,width:14},{min:7,max:7,width:22}];
@@ -1185,7 +1186,7 @@ function exportXlsx(){
  ];
 
  var zipBytes=makeZip(files);
- var fname='sales-report-'+R.dim+'-'+MON+(R.cmp?'-'+CMP_MODE:'')+'.xlsx';
+ var fname='sales-report-'+R.dim+'-'+MON.toLowerCase()+(R.cmp?'-'+CMP_MODE:'')+'.xlsx';
  var blob=new Blob([zipBytes],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
  var a=document.createElement('a');
  a.href=URL.createObjectURL(blob); a.download=fname; document.body.appendChild(a); a.click(); a.remove();
@@ -1284,12 +1285,12 @@ var PV_TAB=0, PV_TBL_PAGE=1;
 function renderPreview(){
  var R=rowsFor();
  if(!R.rows.length){showToast(T('noData'));return;}
- var monParts=MON.split('-'), yr=monParts[0]||String(CUR_Y), moIdx=Math.max(0,Math.min(11,Number(monParts[1]||1)-1));
- var moUpper=(LANG==='en'?MN_EN[moIdx]:MN_ID[moIdx]).toUpperCase(), yrShort=yr.slice(-2);
+ var monParts=MON.split('-'), yr=monParts[0]||String(CUR_Y), isAllMon=/-ALL$/i.test(MON), moIdx=isAllMon?11:Math.max(0,Math.min(11,Number(monParts[1]||1)-1));
+ var moUpper=isAllMon?(LANG==='en'?'ALL MONTHS':'SEMUA BULAN'):(LANG==='en'?MN_EN[moIdx]:MN_ID[moIdx]).toUpperCase(), yrShort=yr.slice(-2);
  var now=new Date(), updDay=String(now.getDate()).padStart(2,'0');
  var updMo=(LANG==='en'?MN_EN[now.getMonth()]:MN_ID[now.getMonth()]).toUpperCase();
  var updTime=String(now.getHours()).padStart(2,'0')+'.'+String(now.getMinutes()).padStart(2,'0');
- var fname='sales-report-'+R.dim+'-'+MON+(R.cmp?'-'+CMP_MODE:'')+'.xlsx';
+ var fname='sales-report-'+R.dim+'-'+MON.toLowerCase()+(R.cmp?'-'+CMP_MODE:'')+'.xlsx';
  document.getElementById('pvFile').textContent=fname;
  var tabsEl=document.getElementById('pvTabs'), body=document.getElementById('pvBody');
  var nf=function(n){return Math.round(n).toLocaleString(LANG==='en'?'en-US':'id-ID')};
@@ -1313,7 +1314,7 @@ function renderPreview(){
    drawPieCanvas(document.getElementById('pvC1'),(LANG==='en'?'DEPARTMENT CONTRIBUTION - ':'KONTRIBUSI DEPARTMENT - ')+moUpper+" '"+yrShort,R.rows.map(function(r){return r.k}),R.rows.map(function(r){return Math.round(r.val)}));
   }
  } else if(!R.cmp){
-  var pd=prodExportData(R,yr,moIdx), ordList=pd.ordList, totalP=pd.totalP, totalQtyP=pd.totalQtyP;
+  var pd=prodExportData(R,yr,moIdx,isAllMon), ordList=pd.ordList, totalP=pd.totalP, totalQtyP=pd.totalQtyP;
   if(PV_TAB===0){
    var totPg=Math.max(1,Math.ceil(ordList.length/PAGE_SIZE));
    if(PV_TBL_PAGE>totPg) PV_TBL_PAGE=totPg;
