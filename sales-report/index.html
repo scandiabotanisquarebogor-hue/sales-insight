@@ -84,13 +84,14 @@ select{height:36px;border:1px solid var(--ln);border-radius:10px;background:var(
 .selWrap svg{flex:none;color:var(--mu)}
 .selWrap select{border:0;background-color:transparent;height:100%;width:100%;min-width:0;padding:0 24px 0 6px;color:var(--tx);font:inherit;font-size:13px;font-weight:500;cursor:pointer;outline:none;text-overflow:ellipsis;overflow:hidden;white-space:nowrap}
 .ctl.two,.ctl.prodCtl{flex-wrap:wrap}
-.ctl.two{flex-wrap:nowrap}
-.ctl.two .selWrap.mo,.ctl.prodCtl .selWrap.mo{flex:1.35 1 0}
-.ctl.two .selWrap.sb,.ctl.prodCtl .selWrap.sb{flex:1 1 0}
+.ctl.two .selWrap.mo,.ctl.prodCtl .selWrap.mo{flex:1.35 1 130px}
+.ctl.two .selWrap.sb,.ctl.prodCtl .selWrap.sb{flex:1 1 110px}
 .ctl.prodCtl .srchWrap{flex:1 1 100%}
 .ctl.cmpCtl{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .ctl.cmpCtl .selWrap{width:100%;box-sizing:border-box}
-@media (min-width:520px){.ctl.cmpCtl{grid-template-columns:1.15fr 1fr 1.05fr 1fr}}
+.ctl.cmpCtl .dpWrap{grid-column:1 / -1}
+.ctl.cmpCtl .dpBtn{width:100%;justify-content:flex-start}
+@media (min-width:640px){.ctl.cmpCtl{grid-template-columns:1.15fr 1fr 1.05fr 0.95fr auto}.ctl.cmpCtl .dpWrap{grid-column:auto}.ctl.cmpCtl .dpBtn{width:auto}}
 @media (min-width:560px){.ctl.two .selWrap.mo,.ctl.two .selWrap.sb,.ctl.prodCtl .selWrap.mo,.ctl.prodCtl .selWrap.sb{flex:0 0 auto}.ctl.prodCtl .srchWrap{flex:1 1 220px}}
 .tw{overflow-x:auto}
 table{width:100%;border-collapse:collapse;min-width:520px}
@@ -192,7 +193,7 @@ td.nm small{color:var(--mu)}
 var LANG=(function(){try{return localStorage.getItem('si_lang')==='en'?'en':'id'}catch(e){return 'id'}})();
 var TX={
  id:{title:'Laporan Penjualan',sub:'Ringkasan performa penjualan & perbandingan periode.',tabDept:'Departemen',tabProd:'Produk',tabCmp:'Komparasi',
-     month:'Bulan',sortBy:'Urut',sortValOpt:'Nilai',sortPctOpt:'Persentase (%)',sortQtyOpt:'Jumlah',sortDeptOpt:'Departemen',sortDiffOpt:'Selisih',dim:'Dimensi',cmp:'Bandingkan',vsLY:'vs Tahun Lalu',vsLM:'vs Bulan Lalu',
+     month:'Bulan',sortBy:'Urut',sortValOpt:'Nilai',sortPctOpt:'Persentase (%)',sortQtyOpt:'Jumlah',sortDeptOpt:'Departemen',sortDiffOpt:'Selisih',sortAzOpt:'A–Z',sortZaOpt:'Z–A',dim:'Dimensi',cmp:'Bandingkan',vsLY:'vs Tahun Lalu',vsLM:'vs Bulan Lalu',
      search:'Cari produk atau kode… pisah dengan /',
      no:'No',val:'Nilai (termasuk pajak)',valProd:'Nilai',valProd:'Nilai',share:'Kontribusi',cur:'Nilai periode ini',prev:'Nilai pembanding',diff:'Selisih',diffp:'Selisih %',
      qty:'Jumlah',items:'item',total:'Total',dl:'Unduh Excel',pv:'Tinjau Hasil',pvTitle:'Pratinjau Hasil Excel',close:'Tutup',pvTbl:'1. Tabel Data',pvChart:'2. Grafik',pvRecap:'2. Grafik & Rekap',dlDone:'File diunduh:',
@@ -201,10 +202,10 @@ var TX={
      denied:'Halaman ini hanya untuk Admin.',login:'Silakan masuk lewat Dashboard Monitoring terlebih dahulu.',goLogin:'Buka Dashboard Monitoring',
      tryDemo:'Lihat Pratinjau Demo',demoBadge:'Mode Pratinjau Demo — menampilkan data contoh agar tampilan dan ekspor Excel dapat diuji langsung.',
      apiMissing:'Alamat API belum ditemukan. Pastikan config.js tersedia di folder utama atau masuk lewat Dashboard Monitoring.',
-     sortNote:'Urutan: selisih turun terbesar dahulu, lalu kenaikan terbesar.',sortVal:'Urutan: nilai terbesar dahulu.',sortPct:'Urutan: persentase terbesar dahulu.',sortQty:'Urutan: jumlah terbesar dahulu.',sortDept:'Urutan: berdasarkan departemen (A–Z).',sortCmpPct:'Urutan: persentase perubahan (%) terbesar dahulu.',sortCmpVal:'Urutan: nilai periode ini terbesar dahulu.',
+     sortNote:'Urutan: selisih turun terbesar dahulu, lalu kenaikan terbesar.',sortVal:'Urutan: nilai terbesar dahulu.',sortPct:'Urutan: persentase terbesar dahulu.',sortQty:'Urutan: jumlah terbesar dahulu.',sortDept:'Urutan: berdasarkan departemen (A–Z).',sortCmpPct:'Urutan: persentase perubahan (%) terbesar dahulu.',sortCmpVal:'Urutan: nilai periode ini terbesar dahulu.',sortAZ:'Urutan: abjad A–Z.',sortZA:'Urutan: abjad Z–A.',
      dimDept:'Departemen',dimProd:'Produk',dimSup:'Pemasok',lang:'Bahasa',theme:'Tema',sys:'Sistem',dark:'Gelap',light:'Terang',back:'Monitoring',ref:'Muat ulang',prevPg:'‹ Sebelumnya',nextPg:'Berikutnya ›',pgOf:'Hal.',allDept:'Semua Departemen',selDept:'Departemen',selSup:'Supplier',addSup:'+ Tambah Supplier',editSup:'Edit',supName:'Nama Supplier',supKw:'Keyword (pisah dengan /)',supNamePh:'Contoh: Anugerah',supKwPh:'Contoh: Annlide/Anderson/Aiden/Sean',save:'Simpan',cancel:'Batal',del:'Hapus',supSaved:'Keyword supplier tersimpan',supSyncErr:'Gagal sinkron ke server',reset:'Reset',refDone:'Data diperbarui'},
  en:{title:'Sales Report',sub:'Sales performance summary & period comparison.',tabDept:'Department',tabProd:'Product',tabCmp:'Compare',
-     month:'Month',sortBy:'Sort',sortValOpt:'Value',sortPctOpt:'Share (%)',sortQtyOpt:'Qty',sortDeptOpt:'Department',sortDiffOpt:'Change',dim:'Dimension',cmp:'Compare',vsLY:'vs Last Year',vsLM:'vs Last Month',
+     month:'Month',sortBy:'Sort',sortValOpt:'Value',sortPctOpt:'Share (%)',sortQtyOpt:'Qty',sortDeptOpt:'Department',sortDiffOpt:'Change',sortAzOpt:'A–Z',sortZaOpt:'Z–A',dim:'Dimension',cmp:'Compare',vsLY:'vs Last Year',vsLM:'vs Last Month',
      search:'Search product or code… separate with /',
      no:'No',val:'Value (incl. tax)',valProd:'Value',valProd:'Value',share:'Share',cur:'Current period',prev:'Comparison period',diff:'Change',diffp:'Change %',
      qty:'Qty',items:'items',total:'Total',dl:'Download Excel',pv:'Preview Export',pvTitle:'Excel Export Preview',close:'Close',pvTbl:'1. Data Table',pvChart:'2. Chart',pvRecap:'2. Chart & Recap',dlDone:'Downloaded:',
@@ -213,7 +214,7 @@ var TX={
      denied:'This page is for Admin only.',login:'Please sign in via Dashboard Monitoring first.',goLogin:'Open Dashboard Monitoring',
      tryDemo:'View Demo Preview',demoBadge:'Demo Preview Mode — showing sample data so you can inspect the layout and Excel export.',
      apiMissing:'API address not found. Make sure config.js exists in the root folder or sign in via Dashboard Monitoring.',
-     sortNote:'Order: largest decrease first, then largest increase.',sortVal:'Order: highest value first.',sortPct:'Order: highest share (%) first.',sortQty:'Order: highest qty first.',sortDept:'Order: by department (A–Z).',sortCmpPct:'Order: highest change (%) first.',sortCmpVal:'Order: highest current value first.',
+     sortNote:'Order: largest decrease first, then largest increase.',sortVal:'Order: highest value first.',sortPct:'Order: highest share (%) first.',sortQty:'Order: highest qty first.',sortDept:'Order: by department (A–Z).',sortCmpPct:'Order: highest change (%) first.',sortCmpVal:'Order: highest current value first.',sortAZ:'Order: alphabetical A–Z.',sortZA:'Order: alphabetical Z–A.',
      dimDept:'Department',dimProd:'Product',dimSup:'Supplier',lang:'Language',theme:'Theme',sys:'System',dark:'Dark',light:'Light',back:'Monitoring',ref:'Refresh',prevPg:'‹ Previous',nextPg:'Next ›',pgOf:'Page',allDept:'All Departments',selDept:'Department',selSup:'Supplier',addSup:'+ Add Supplier',editSup:'Edit',supName:'Supplier Name',supKw:'Keywords (separate with /)',supNamePh:'e.g. Anugerah',supKwPh:'e.g. Annlide/Anderson/Aiden/Sean',save:'Save',cancel:'Cancel',del:'Delete',supSaved:'Supplier keywords saved',supSyncErr:'Server sync failed',reset:'Reset',refDone:'Data refreshed'}
 };
 function T(k){return (TX[LANG]||TX.id)[k]||k}
@@ -445,7 +446,8 @@ function renderSupPop(){
 }
 function deptListNow(){
  var base=liveMatches()?(LIVE.rows||[]):[], m={};
- base.forEach(function(r){var d=String(r.dp||'').trim();if(d)m[d]=1;});
+ var byKey=(TAB==='dept'||(TAB==='cmp'&&CMP_DIM==='dept'));
+ base.forEach(function(r){var d=String((byKey?r.k:r.dp)||'').trim();if(d)m[d]=1;});
  return Object.keys(m).sort();
 }
 function renderDeptPop(){
@@ -543,15 +545,26 @@ function rowsFor(){
  var dim=dimNow(), cmp=TAB==='cmp';
  var base=liveMatches()?(LIVE.rows||[]):[];
  var rows=base.map(function(r){return {k:r.k,code:r.code||'',dp:r.dp||'',qty:r.qty||0,val:r.val||0,prevQty:r.prevQty||0,prev:r.prev||0,diff:(r.val||0)-(r.prev||0)}});
- if(TAB==='prod'){
+ if(TAB==='dept'){
+  if(DEPT_FILT.length) rows=rows.filter(function(r){return DEPT_FILT.indexOf(r.k||'')>=0});
+ } else if(TAB==='prod'){
   if(PQ) rows=rows.filter(function(r){return cocok(r.k+' '+r.code,PQ)});
   if(DEPT_FILT.length) rows=rows.filter(function(r){return DEPT_FILT.indexOf(r.dp||'')>=0});
   var supKw=supFilterKeywords();
   if(supKw) rows=rows.filter(function(r){return cocok(r.k+' '+r.code,supKw)});
+ } else if(TAB==='cmp'){
+  if(DEPT_FILT.length){
+   if(CMP_DIM==='dept') rows=rows.filter(function(r){return DEPT_FILT.indexOf(r.k||'')>=0});
+   else if(CMP_DIM==='prod') rows=rows.filter(function(r){return !r.dp||DEPT_FILT.indexOf(r.dp)>=0});
+  }
  }
  if(!cmp){
   var tot=rows.reduce(function(s,r){return s+r.val},0);
-  if(SORT_BY==='dept'){
+  if(SORT_BY==='az'){
+   rows.sort(function(a,b){return String(a.k||'').localeCompare(String(b.k||''))});
+  } else if(SORT_BY==='za'){
+   rows.sort(function(a,b){return String(b.k||'').localeCompare(String(a.k||''))});
+  } else if(SORT_BY==='dept'){
    rows.sort(function(a,b){var da=String(a.dp||''),db=String(b.dp||'');if(!da&&db)return 1;if(da&&!db)return -1;var c=da.localeCompare(db);return c!==0?c:(b.val-a.val)});
   } else if(SORT_BY==='qty'){
    rows.sort(function(a,b){return (b.qty-a.qty)||(b.val-a.val)});
@@ -564,7 +577,11 @@ function rowsFor(){
    rows.sort(function(a,b){return b.val-a.val});
   }
  } else {
-  if(CMP_SORT==='val'){
+  if(CMP_SORT==='az'){
+   rows.sort(function(a,b){return String(a.k||'').localeCompare(String(b.k||''))});
+  } else if(CMP_SORT==='za'){
+   rows.sort(function(a,b){return String(b.k||'').localeCompare(String(a.k||''))});
+  } else if(CMP_SORT==='val'){
    rows.sort(function(a,b){return (b.val-a.val)||(b.prev-a.prev)});
   } else if(CMP_SORT==='pct'){
    rows.sort(function(a,b){
@@ -589,23 +606,27 @@ function ctlHtml(){
  var icCmp='<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7h13m0 0-3-3m3 3-3 3M17 17H4m0 0 3-3m-3 3 3 3"/></svg>';
  var icSrch='<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>';
  var mo='<span class="selWrap mo">'+icCal+'<select id="mon" aria-label="'+T('month')+'">'+MONTHS.map(function(m){return '<option value="'+m.v+'"'+(m.v===MON?' selected':'')+'>'+(LANG==='en'?m.en:m.id)+'</option>'}).join('')+'</select></span>';
+ var icFilt='<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h18l-7 8v5l-4 2v-7L3 5z"/></svg>';
+ var dpLbl=DEPT_FILT.length===0?T('dimDept'):(DEPT_FILT.length===1?DEPT_FILT[0]:(T('selDept')+' ('+DEPT_FILT.length+')'));
+ var dpHtml='<div class="dpWrap" id="dpWrap"><button type="button" id="dpBtn" class="dpBtn'+(DEPT_FILT.length?' on':'')+'">'+icFilt+'<span>'+E(dpLbl)+'</span></button><div class="dpPop" id="dpPop" hidden></div></div>';
  var sb='<span class="selWrap sb">'+icSort+'<select id="sortBy" aria-label="'+T('sortBy')+'">'+
   '<option value="val"'+(SORT_BY==='val'?' selected':'')+'>'+T('sortValOpt')+'</option>'+
   (TAB==='prod'
    ?('<option value="qty"'+(SORT_BY==='qty'?' selected':'')+'>'+T('sortQtyOpt')+'</option>'+
      '<option value="dept"'+(SORT_BY==='dept'?' selected':'')+'>'+T('sortDeptOpt')+'</option>')
    :('<option value="pct"'+(SORT_BY==='pct'?' selected':'')+'>'+T('sortPctOpt')+'</option>')
-  )+'</select></span>';
+  )+
+  '<option value="az"'+(SORT_BY==='az'?' selected':'')+'>'+T('sortAzOpt')+'</option>'+
+  '<option value="za"'+(SORT_BY==='za'?' selected':'')+'>'+T('sortZaOpt')+'</option>'+
+  '</select></span>';
  if(TAB==='prod'){
-  var icFilt='<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h18l-7 8v5l-4 2v-7L3 5z"/></svg>';
   var icSup='<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>';
-  var dpLbl=DEPT_FILT.length===0?T('dimDept'):(DEPT_FILT.length===1?DEPT_FILT[0]:(T('selDept')+' ('+DEPT_FILT.length+')'));
   var spLbl=SUP_FILT.length===0?T('selSup'):(SUP_FILT.length===1?SUP_FILT[0]:(T('selSup')+' ('+SUP_FILT.length+')'));
   return mo+sb+'<div class="prodRow2"><span class="srchWrap">'+icSrch+'<input class="sbar" id="pq" type="search" placeholder="'+T('search')+'" value="'+E(PQ)+'"></span>'+
-   '<div class="dpWrap" id="dpWrap"><button type="button" id="dpBtn" class="dpBtn'+(DEPT_FILT.length?' on':'')+'">'+icFilt+'<span>'+E(dpLbl)+'</span></button><div class="dpPop" id="dpPop" hidden></div></div>'+
+   dpHtml+
    '<div class="spWrap dpWrap" id="spWrap"><button type="button" id="spBtn" class="dpBtn'+(SUP_FILT.length?' on':'')+'">'+icSup+'<span>'+E(spLbl)+'</span></button><div class="spPop dpPop" id="spPop" hidden></div></div></div>';
  }
- if(TAB!=='cmp') return mo+sb;
+ if(TAB!=='cmp') return mo+sb+dpHtml;
  return mo+
   '<span class="selWrap">'+icDim+'<select id="dim" aria-label="'+T('dim')+'">'+
    '<option value="dept"'+(CMP_DIM==='dept'?' selected':'')+'>'+T('dimDept')+'</option>'+
@@ -617,7 +638,10 @@ function ctlHtml(){
   '<span class="selWrap">'+icSort+'<select id="cmpSort" aria-label="'+T('sortBy')+'">'+
    '<option value="diff"'+(CMP_SORT==='diff'?' selected':'')+'>'+T('sortDiffOpt')+'</option>'+
    '<option value="val"'+(CMP_SORT==='val'?' selected':'')+'>'+T('sortValOpt')+'</option>'+
-   '<option value="pct"'+(CMP_SORT==='pct'?' selected':'')+'>'+T('sortPctOpt')+'</option></select></span>';
+   '<option value="pct"'+(CMP_SORT==='pct'?' selected':'')+'>'+T('sortPctOpt')+'</option>'+
+   '<option value="az"'+(CMP_SORT==='az'?' selected':'')+'>'+T('sortAzOpt')+'</option>'+
+   '<option value="za"'+(CMP_SORT==='za'?' selected':'')+'>'+T('sortZaOpt')+'</option></select></span>'+
+  (CMP_DIM==='dept'||CMP_DIM==='prod'?dpHtml:'');
 }
 function renderChrome(){
  var tabIc={
@@ -650,7 +674,7 @@ function renderBody(){
   var viewRows=isProd?R.rows.slice(startIdx,startIdx+PAGE_SIZE):R.rows;
   tbl.innerHTML='<thead><tr><th>'+T('no')+'</th><th class="nm">'+nameTitle+'</th>'+(isProd?'<th class="dp">'+T('dimDept')+'</th><th class="qt">'+T('qty')+'</th>':'')+'<th class="vl">'+(isProd?T('valProd'):T('val'))+'</th>'+(!isProd?'<th>'+T('share')+'</th>':'')+'</tr></thead><tbody>'+
    viewRows.map(function(r,i){return '<tr><td>'+(startIdx+i+1)+'</td><td class="nm"><b>'+E(r.k)+'</b>'+(r.code?'<small>'+E(r.code)+'</small>':'')+'</td>'+(isProd?'<td class="dp">'+E(r.dp||'—')+'</td><td class="qt">'+(r.qty||'—')+'</td>':'')+'<td class="vl">'+fmtCell(r.val)+'</td>'+(!isProd?'<td>'+(total?(r.val/total*100).toFixed(1).replace('.',LANG==='en'?'.':','):'0')+'%</td>':'')+'</tr>'}).join('')+'</tbody>';
-  sum.innerHTML='<span>'+R.rows.length+' '+T('items')+'</span><span>'+T('total')+': <b>'+fmt(total)+'</b></span><span>'+(SORT_BY==='dept'?T('sortDept'):(SORT_BY==='qty'?T('sortQty'):(SORT_BY==='pct'?T('sortPct'):T('sortVal'))))+'</span>';
+  sum.innerHTML='<span>'+R.rows.length+' '+T('items')+'</span><span>'+T('total')+': <b>'+fmt(total)+'</b></span><span>'+(SORT_BY==='az'?T('sortAZ'):(SORT_BY==='za'?T('sortZA'):(SORT_BY==='dept'?T('sortDept'):(SORT_BY==='qty'?T('sortQty'):(SORT_BY==='pct'?T('sortPct'):T('sortVal'))))))+'</span>';
   if(pg){
    if(isProd&&totalPages>1){
     pg.hidden=false;
@@ -663,7 +687,7 @@ function renderBody(){
   var tcls=td<0?'neg':(td>0?'pos':'');
   tbl.innerHTML='<thead><tr><th>'+T('no')+'</th><th class="nm">'+nameTitle+'</th><th>'+T('cur')+'</th><th>'+T('prev')+'</th><th>'+T('diff')+'</th><th>'+T('diffp')+'</th></tr></thead><tbody>'+
    R.rows.map(function(r,i){var cls=r.diff<0?'neg':(r.diff>0?'pos':'');return '<tr><td>'+(i+1)+'</td><td class="nm"><b>'+E(r.k)+'</b>'+(r.code?'<small>'+E(r.code)+'</small>':'')+'</td><td>'+fmtCell(r.val)+'</td><td>'+fmtCell(r.prev)+'</td><td class="'+cls+'">'+fmtCell(r.diff,true)+'</td><td class="'+cls+'">'+pctTxt(r.val,r.prev)+'</td></tr>'}).join('')+'</tbody>';
-  sum.innerHTML='<span>'+R.rows.length+' '+T('items')+'</span><span>'+T('total')+' '+T('cur')+': <b>'+fmt(cur)+'</b></span><span>'+T('total')+' '+T('prev')+': <b>'+fmt(pv)+'</b></span><span>'+T('diff')+': <b class="'+tcls+'">'+(td>0?'+':'')+fmt(td)+' ('+pctTxt(cur,pv)+')</b></span><span>'+(CMP_SORT==='val'?T('sortCmpVal'):(CMP_SORT==='pct'?T('sortCmpPct'):T('sortNote')))+'</span>';
+  sum.innerHTML='<span>'+R.rows.length+' '+T('items')+'</span><span>'+T('total')+' '+T('cur')+': <b>'+fmt(cur)+'</b></span><span>'+T('total')+' '+T('prev')+': <b>'+fmt(pv)+'</b></span><span>'+T('diff')+': <b class="'+tcls+'">'+(td>0?'+':'')+fmt(td)+' ('+pctTxt(cur,pv)+')</b></span><span>'+(CMP_SORT==='az'?T('sortAZ'):(CMP_SORT==='za'?T('sortZA'):(CMP_SORT==='val'?T('sortCmpVal'):(CMP_SORT==='pct'?T('sortCmpPct'):T('sortNote')))))+'</span>';
  }
  if(LIVE&&LIVE.error) nt.textContent=T('loadErr')+': '+LIVE.error;
  else nt.textContent=liveMatches()?((LIVE.note?LIVE.note+' ':'')+T('live')):'';
