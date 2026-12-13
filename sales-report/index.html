@@ -556,10 +556,32 @@ function liveMatches(){
  var dim=dimNow();
  return !!(LIVE&&!LIVE.error&&LIVE.dim===dim&&LIVE.month===MON&&(TAB!=='cmp'||LIVE.cmp===CMP_MODE));
 }
+function isRetOrder(o){
+ return /\b(RETURN|REFUND|RETUR)\b/i.test([o&&o.po,o&&o.sb,o&&o.kt,o&&o.spo].join(' '));
+}
 function rowsFor(){
  var dim=dimNow(), cmp=TAB==='cmp';
  var base=liveMatches()?(LIVE.rows||[]):[];
  var rows=base.map(function(r){return {k:r.k,code:r.code||'',dp:r.dp||'',qty:r.qty||0,val:r.val||0,prevQty:r.prevQty||0,prev:r.prev||0,diff:(r.val||0)-(r.prev||0)}});
+ if(dim==='prod'&&liveMatches()&&Array.isArray(LIVE.orders)&&LIVE.orders.length){
+  var retByKey={};
+  LIVE.orders.forEach(function(o){
+   if(!isRetOrder(o)) return;
+   var k=String(o.art||o.it||'').trim().toUpperCase(), kName=String(o.it||'').trim().toUpperCase();
+   var q=Math.abs(o.q||0), a=Math.abs(o.a||0);
+   if(k){var b=retByKey[k]||(retByKey[k]={q:0,a:0});b.q+=q;b.a+=a;}
+   if(kName&&kName!==k){var b2=retByKey[kName]||(retByKey[kName]={q:0,a:0});b2.q+=q;b2.a+=a;}
+  });
+  rows.forEach(function(r){
+   var rk=String(r.code||r.k||'').trim().toUpperCase(), rn=String(r.k||'').trim().toUpperCase();
+   var hit=retByKey[rk]||retByKey[rn];
+   if(hit){
+    r.qty=Math.max(0,(r.qty||0)-hit.q);
+    r.val=(r.val||0)-hit.a;
+    r.diff=(r.val||0)-(r.prev||0);
+   }
+  });
+ }
  if(TAB==='dept'){
   if(DEPT_FILT.length) rows=rows.filter(function(r){return DEPT_FILT.indexOf(r.k||'')>=0});
  } else if(TAB==='prod'){
@@ -1079,9 +1101,9 @@ function prodExportData(R,yr,moIdx,isAllMon){
   if(q&&!cocok(hay,q)) return;
   if(TAB==='prod'&&DEPT_FILT.length&&DEPT_FILT.indexOf(dp)<0) return;
   if(supKw&&!cocok(hay,supKw)) return;
-  var isRet=/\b(RETURN|REFUND|RETUR)\b/i.test([o.po,o.sb,o.kt,o.spo].join(' '));
+  var isRet=isRetOrder(o);
   var rawQ=Math.abs(o.q||0), rawA=Math.abs(o.a||0);
-  var item={art:o.art||'',it:o.it||'',dp:dp,q:isRet?-rawQ:(o.q||0),a:isRet?-rawA:(o.a||0),rawQ:rawQ,rawA:rawA,po:cleanPo(o.po)||'CNC',spo:o.spo||''};
+  var item={art:o.art||'',it:o.it||'',dp:dp,q:isRet?-rawQ:(o.q||0),a:isRet?-rawA:(o.a||0),po:cleanPo(o.po)||'CNC',spo:o.spo||''};
   var bucketKey=dpMap[k]!==undefined?k:(dpMap[kName]!==undefined?kName:(k||kName));
   if(!ordByKey[bucketKey]) ordByKey[bucketKey]=[];
   ordByKey[bucketKey].push(item);
@@ -1093,8 +1115,8 @@ function prodExportData(R,yr,moIdx,isAllMon){
   usedKeys[k]=true;
   var ordQty=0, ordAmt=0;
   list.forEach(function(item){
-   ordQty+=(item.rawQ!=null?item.rawQ:Math.abs(item.q||0));
-   ordAmt+=(item.rawA!=null?item.rawA:Math.abs(item.a||0));
+   ordQty+=(item.q||0);
+   ordAmt+=(item.a||0);
    ordList.push(item);
   });
   var remQty=(r.qty||0)-ordQty;
