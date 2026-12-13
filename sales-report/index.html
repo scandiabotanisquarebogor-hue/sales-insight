@@ -1079,7 +1079,9 @@ function prodExportData(R,yr,moIdx,isAllMon){
   if(q&&!cocok(hay,q)) return;
   if(TAB==='prod'&&DEPT_FILT.length&&DEPT_FILT.indexOf(dp)<0) return;
   if(supKw&&!cocok(hay,supKw)) return;
-  var item={art:o.art||'',it:o.it||'',dp:dp,q:o.q||0,a:o.a||0,po:cleanPo(o.po)||'CNC',spo:o.spo||''};
+  var isRet=/\b(RETURN|REFUND|RETUR)\b/i.test([o.po,o.sb,o.kt,o.spo].join(' '));
+  var rawQ=Math.abs(o.q||0), rawA=Math.abs(o.a||0);
+  var item={art:o.art||'',it:o.it||'',dp:dp,q:isRet?-rawQ:(o.q||0),a:isRet?-rawA:(o.a||0),rawQ:rawQ,rawA:rawA,po:cleanPo(o.po)||'CNC',spo:o.spo||''};
   var bucketKey=dpMap[k]!==undefined?k:(dpMap[kName]!==undefined?kName:(k||kName));
   if(!ordByKey[bucketKey]) ordByKey[bucketKey]=[];
   ordByKey[bucketKey].push(item);
@@ -1091,7 +1093,8 @@ function prodExportData(R,yr,moIdx,isAllMon){
   usedKeys[k]=true;
   var ordQty=0, ordAmt=0;
   list.forEach(function(item){
-   ordQty+=(item.q||0); ordAmt+=(item.a||0);
+   ordQty+=(item.rawQ!=null?item.rawQ:Math.abs(item.q||0));
+   ordAmt+=(item.rawA!=null?item.rawA:Math.abs(item.a||0));
    ordList.push(item);
   });
   var remQty=(r.qty||0)-ordQty;
@@ -1634,7 +1637,7 @@ function renderPreview(){
    var st=(PV_TBL_PAGE-1)*PAGE_SIZE, slice=ordList.slice(st,st+PAGE_SIZE);
    var pagerHtml=totPg>1?('<div class="pager" style="border-radius:10px;border:1px solid var(--ln)"><button class="btn" type="button" id="pvPgPrev"'+(PV_TBL_PAGE<=1?' disabled':'')+'>'+T('prevPg')+'</button><span>'+T('pgOf')+' <b>'+PV_TBL_PAGE+'</b> / '+totPg+' ('+ordList.length+' '+T('items')+')</span><button class="btn" type="button" id="pvPgNext"'+(PV_TBL_PAGE>=totPg?' disabled':'')+'>'+T('nextPg')+'</button></div>'):'';
    body.innerHTML='<div class="xlWrap"><table class="xlTbl"><thead><tr><th>Month</th><th>Article</th><th>Description</th><th>Qty</th><th>Amount</th><th>No. PO</th><th>SPO</th></tr></thead><tbody>'+
-    slice.map(function(r,i){return '<tr>'+(i===0?'<td class="c bld" rowspan="'+slice.length+'" style="writing-mode:vertical-rl;text-orientation:upright;letter-spacing:2px">'+E(moUpper)+'</td>':'')+'<td class="c">'+E(r.art||'')+'</td><td>'+E(r.it||'')+'</td><td class="c">'+nf(r.q||0)+'</td><td class="r">'+nf(r.a||0)+'</td><td class="c">'+E(r.po||'CNC')+'</td><td class="c">'+E(r.spo||'')+'</td></tr>'}).join('')+
+    slice.map(function(r,i){var neg=(r.q<0||r.a<0);return '<tr>'+(i===0?'<td class="c bld" rowspan="'+slice.length+'" style="writing-mode:vertical-rl;text-orientation:upright;letter-spacing:2px">'+E(moUpper)+'</td>':'')+'<td class="c">'+E(r.art||'')+'</td><td>'+E(r.it||'')+'</td><td class="c'+(neg?' neg':'')+'">'+nf(r.q||0)+'</td><td class="r'+(neg?' neg':'')+'">'+nf(r.a||0)+'</td><td class="c'+(neg?' neg':'')+'">'+E(r.po||'CNC')+'</td><td class="c">'+E(r.spo||'')+'</td></tr>'}).join('')+
     '<tr><td></td><td class="bld" colspan="2">Total</td><td class="red">'+nf(totalQtyP)+'</td><td class="red">'+nf(totalP)+'</td><td></td><td></td></tr>'+
     '</tbody></table></div>'+pagerHtml;
   } else {
