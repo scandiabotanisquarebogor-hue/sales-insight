@@ -694,7 +694,8 @@ function buildRows(){const M={};L.forEach(x=>{const o=M[x.s]||(M[x.s]={d:x.d,s:x
 function pendN(){return Object.keys(PEND).length}
 let PEND={};
 function pendBar(){const n=pendN();return n?`<div class="pend"><b>${n} perubahan belum disimpan</b><span><button class="b" onclick="discardP()">Batalkan</button> <button class="b pr" onclick="saveP()">Simpan perubahan</button></span></div>`:''}
-function saveP(){busy('Menyimpan perubahan ke spreadsheet…');const items=Object.values(PEND);if(!items.length)return;rpc('saveBatch',[items],()=>{PEND={};load(true)},e=>{idle();notify(e.message)})}
+let SAVING=false;
+function saveP(){if(SAVING)return;const items=Object.values(PEND);if(!items.length)return;SAVING=true;busy('Menyimpan perubahan ke spreadsheet…');rpc('saveBatch',[items],()=>{SAVING=false;PEND={};load(true)},e=>{SAVING=false;idle();notify(e.message,true)})}
 function discardP(){askConfirm('Batalkan '+pendN()+' perubahan yang belum disimpan?',function(){PEND={};load()})}
 
 function load(f){if(f&&pendN()&&!confirm('Ada '+pendN()+' perubahan belum disimpan. Muat ulang akan membatalkannya. Lanjut?'))return;if(f)PEND={};$('#v').innerHTML='<p class="mu"><span class="spn"></span>Memuat data…</p>';busy(f?'Memuat ulang data dari spreadsheet…':'Memuat data dari spreadsheet…');
@@ -702,14 +703,43 @@ rpc('getAll',[!!f],o=>{UBAH=o.ubah||null;if(o.open!==undefined&&!!o.open!==!!ME.
 const SL=String.fromCharCode(47,47);
 let TK='';
 let API=(window.API_URL||'').trim();try{API=API||(localStorage.getItem('si_api')||'')}catch(e){}
-async function call(fn,args){let r;try{r=await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({fn,args}),redirect:'follow',credentials:'omit'})}catch(e){throw new Error(await why())}
-let j;try{j=await r.json()}catch(e){throw new Error('Respons server tidak valid. Pastikan alamat API benar dan akses Web App diatur ke Anyone.')}
-if(!j.ok)throw new Error(j.e||'Terjadi kesalahan.');return j.v}
+async function call(fn,args){
+ const body=JSON.stringify({fn,args});
+ const delays=[700,1500];
+ for(let attempt=0;attempt<=delays.length;attempt++){
+  const ac=typeof AbortController==='function'?new AbortController():null;
+  const tm=ac?setTimeout(()=>ac.abort(),45000):null;
+  let r;
+  try{
+   r=await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body,redirect:'follow',credentials:'omit',cache:'no-store',signal:ac?ac.signal:undefined});
+  }catch(e){
+   if(tm)clearTimeout(tm);
+   if(attempt<delays.length){await new Promise(res=>setTimeout(res,delays[attempt]));continue;}
+   throw new Error(await why());
+  }
+  if(tm)clearTimeout(tm);
+  let txt='';
+  try{txt=await r.text();}catch(e){
+   if(attempt<delays.length){await new Promise(res=>setTimeout(res,delays[attempt]));continue;}
+   throw new Error(await why());
+  }
+  let j=null;
+  try{j=JSON.parse(txt);}catch(e){
+   if((r.status>=500||attempt<delays.length)&&!/^\s*\{/.test(txt)){
+    await new Promise(res=>setTimeout(res,delays[attempt]));continue;
+   }
+   throw new Error('Respons server tidak valid. Pastikan alamat API benar dan akses Web App diatur ke Anyone.');
+  }
+  if(!j||typeof j!=='object')throw new Error('Respons server tidak valid.');
+  if(!j.ok)throw new Error(j.e||'Terjadi kesalahan.');
+  return j.v;
+ }
+}
 async function why(){const h='Tidak dapat terhubung ke server. ';
 if(/ALAMAT_ANDA/.test(API))return h+'Alamat API di config.js masih berisi contoh (ALAMAT_ANDA). Ganti dengan alamat Web App Anda.';
 if(!/^https:/.test(API))return h+'Alamat API tidak valid (harus diawali https dan berakhiran /exec).';
 if(!navigator.onLine)return h+'Tidak ada koneksi internet.';
-try{await fetch(API,{mode:'no-cors',credentials:'omit'});return h+'Server terjangkau tetapi permintaan ditolak. Periksa: (1) alamat berakhiran /exec dan benar, (2) akses Web App diatur ke Anyone, (3) sudah Deploy dengan Version: New version.'}
+try{await fetch(API,{mode:'no-cors',credentials:'omit',cache:'no-store'});return h+'Server terjangkau tetapi permintaan ditolak/sibuk. Coba muat ulang; jika berulang di Edge, atur Tracking Prevention ke Balanced dan pastikan Web App di-deploy Anyone (New version).'}
 catch(e){return h+'Alamat API tidak dapat dijangkau. Periksa alamat di config.js dan koneksi internet.'}}
 function rpc(fn,a,ok,bad){call(fn,[TK,...a]).then(ok,e=>{if(/Sesi/.test(e.message)){out(true);return}(bad||(x=>notify(x.message)))(e)})}
 function saveApi(){const u=$('#au').value.trim();if(!/^https:/.test(u))return $('#lm').textContent='Alamat API harus diawali https';try{localStorage.setItem('si_api',u)}catch(e){}API=u;$('#ap').hidden=true;$('#lm').textContent='Alamat tersimpan. Silakan masuk.'}
