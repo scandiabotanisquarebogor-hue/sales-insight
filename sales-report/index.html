@@ -251,13 +251,15 @@ function curSym(){return LANG==='en'?'IDR':'Rp'}
 function fmt(n){return (n<0?'-':'')+curSym()+' '+Math.abs(Math.round(n)).toLocaleString(LANG==='en'?'en-US':'id-ID')}
 function fmtCell(n,plus){var neg=n<0,sgn=neg?'-':(plus&&n>0?'+':''),num=Math.abs(Math.round(n)).toLocaleString(LANG==='en'?'en-US':'id-ID');return '<div class="curBox"><span class="cs">'+curSym()+'</span><span class="cv">'+sgn+num+'</span></div>'}
 function pctTxt(a,b){if(!b)return '—';var p=(a-b)/b*100;return (p>0?'+':'')+p.toFixed(1).replace('.',LANG==='en'?'.':',')+'%'}
-function norm(s){return String(s||'').toUpperCase().replace(/[.,;:()\-_]+/g,' ').replace(/\s+/g,' ').trim()}
+function norm(s){return String(s||'').toUpperCase().replace(/[.,;:()\-_/]+/g,' ').replace(/\s+/g,' ').trim()}
 function cocok(text,q){
  q=String(q||'').trim(); if(!q) return true;
- var hay=norm(text);
+ var words=norm(text).split(' ').filter(Boolean);
  return q.split('/').some(function(g){
   var ws=norm(g).split(' ').filter(Boolean);
-  return ws.length>0 && ws.every(function(w){return hay.indexOf(w)>=0});
+  return ws.length>0 && ws.every(function(w){
+   return /^\d+$/.test(w)?words.some(function(t){return t.indexOf(w)===0}):words.indexOf(w)>=0;
+  });
  });
 }
 function showToast(msg){
