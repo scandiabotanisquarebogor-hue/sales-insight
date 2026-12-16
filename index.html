@@ -703,44 +703,47 @@ rpc('getAll',[!!f],o=>{UBAH=o.ubah||null;if(o.open!==undefined&&!!o.open!==!!ME.
 const SL=String.fromCharCode(47,47);
 let TK='';
 let API=(window.API_URL||'').trim();try{API=API||(localStorage.getItem('si_api')||'')}catch(e){}
+const READ_ONLY_FNS={me:1,getAll:1,listUsers:1,previewTutup:1,laporanSales:1,getSupRules:1};
 async function call(fn,args){
  const body=JSON.stringify({fn,args});
- const delays=[700,1500];
- for(let attempt=0;attempt<=delays.length;attempt++){
+ const maxRetry=READ_ONLY_FNS[fn]?1:0;
+ for(let attempt=0;attempt<=maxRetry;attempt++){
   const ac=typeof AbortController==='function'?new AbortController():null;
-  const tm=ac?setTimeout(()=>ac.abort(),45000):null;
+  const tm=ac?setTimeout(()=>ac.abort(),120000):null;
   let r;
   try{
    r=await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body,redirect:'follow',credentials:'omit',cache:'no-store',signal:ac?ac.signal:undefined});
   }catch(e){
    if(tm)clearTimeout(tm);
-   if(attempt<delays.length){await new Promise(res=>setTimeout(res,delays[attempt]));continue;}
-   throw new Error(await why());
+   if(e&&e.name==='AbortError')throw new Error('Waktu tunggu habis (server terlalu lama merespons). Coba muat ulang.');
+   if(attempt<maxRetry){await new Promise(res=>setTimeout(res,600));continue;}
+   throw new Error(await why(e));
   }
   if(tm)clearTimeout(tm);
   let txt='';
   try{txt=await r.text();}catch(e){
-   if(attempt<delays.length){await new Promise(res=>setTimeout(res,delays[attempt]));continue;}
-   throw new Error(await why());
+   if(attempt<maxRetry){await new Promise(res=>setTimeout(res,600));continue;}
+   throw new Error(await why(e));
   }
   let j=null;
   try{j=JSON.parse(txt);}catch(e){
-   if((r.status>=500||attempt<delays.length)&&!/^\s*\{/.test(txt)){
-    await new Promise(res=>setTimeout(res,delays[attempt]));continue;
+   if(attempt<maxRetry&&r.status>=500&&!/^\s*\{/.test(txt)){
+    await new Promise(res=>setTimeout(res,600));continue;
    }
-   throw new Error('Respons server tidak valid. Pastikan alamat API benar dan akses Web App diatur ke Anyone.');
+   throw new Error('Respons server tidak valid (HTTP '+r.status+'). Pastikan alamat API benar dan akses Web App diatur ke Anyone.');
   }
   if(!j||typeof j!=='object')throw new Error('Respons server tidak valid.');
   if(!j.ok)throw new Error(j.e||'Terjadi kesalahan.');
   return j.v;
  }
 }
-async function why(){const h='Tidak dapat terhubung ke server. ';
+async function why(err){const h='Tidak dapat terhubung ke server. ';
+const d=err&&err.message?(' ['+err.message+']'):'';
 if(/ALAMAT_ANDA/.test(API))return h+'Alamat API di config.js masih berisi contoh (ALAMAT_ANDA). Ganti dengan alamat Web App Anda.';
 if(!/^https:/.test(API))return h+'Alamat API tidak valid (harus diawali https dan berakhiran /exec).';
 if(!navigator.onLine)return h+'Tidak ada koneksi internet.';
-try{await fetch(API,{mode:'no-cors',credentials:'omit',cache:'no-store'});return h+'Server terjangkau tetapi permintaan ditolak/sibuk. Coba muat ulang; jika berulang di Edge, atur Tracking Prevention ke Balanced dan pastikan Web App di-deploy Anyone (New version).'}
-catch(e){return h+'Alamat API tidak dapat dijangkau. Periksa alamat di config.js dan koneksi internet.'}}
+try{await fetch(API,{mode:'no-cors',credentials:'omit',cache:'no-store'});return h+'Server terjangkau tetapi permintaan ditolak/sibuk.'+d+' Pastikan Web App di-deploy Anyone (New version) dan coba muat ulang.'}
+catch(e){return h+'Alamat API tidak dapat dijangkau.'+d+' Periksa alamat di config.js dan koneksi internet.'}}
 function rpc(fn,a,ok,bad){call(fn,[TK,...a]).then(ok,e=>{if(/Sesi/.test(e.message)){out(true);return}(bad||(x=>notify(x.message)))(e)})}
 function saveApi(){const u=$('#au').value.trim();if(!/^https:/.test(u))return $('#lm').textContent='Alamat API harus diawali https';try{localStorage.setItem('si_api',u)}catch(e){}API=u;$('#ap').hidden=true;$('#lm').textContent='Alamat tersimpan. Silakan masuk.'}
 function instApp(){const d=window.__dp;if(d){d.prompt();window.__dp=null;$('#inst').hidden=true}}
