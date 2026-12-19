@@ -168,7 +168,7 @@ td.nm small{color:var(--mu)}
 @media (max-width:420px){h1{font-size:17px}.btn{padding:6px 9px}.bl{display:none}}
 </style>
 <style id="menuGrid">.mnPop{display:grid !important;grid-template-columns:30px max-content max-content;column-gap:12px;row-gap:8px;align-items:center;width:max-content;max-width:calc(100vw - 32px);padding:10px 12px}.mnr{display:contents !important}.mni{grid-column:1;width:30px;height:30px}.mnl{grid-column:2;justify-self:start;flex:none;white-space:nowrap}.mnseg{grid-column:3;justify-self:end;width:164px;display:flex !important}.mnseg button{flex:1 1 0;min-width:0;padding:5px 3px !important;font-size:12px !important;white-space:nowrap}</style>
-<style id="loginBoxCss">.lgForm{max-width:320px;margin:14px auto 0;display:flex;flex-direction:column;gap:10px}.lgRow{display:flex;gap:8px;align-items:center}.lgRow input{flex:1 1 auto;min-width:0;padding:10px 12px;border-radius:10px;border:1px solid var(--ln);background:var(--sf);color:var(--tx);font:inherit;font-size:14px}.lgRow input:focus{outline:none;border-color:var(--ac)}.lgRow .btn{flex:none;padding:10px 18px;font-weight:600}.lgErr{font-size:12.5px;color:#d93025;margin:0;min-height:16px}@media(prefers-color-scheme:dark){.lgErr{color:#ff8a80}}[data-theme="dark"] .lgErr{color:#ff8a80}</style>
+<style id="loginBoxCss">#gate.lgCard{background:var(--cd);border:1px solid var(--ln);border-radius:16px;padding:16px;margin-top:4px;text-align:left;box-shadow:var(--sh)}#gate.lgCard h3{margin:0 0 6px;font-size:15px;font-weight:700;color:var(--tx)}#gate.lgCard .lgSub{margin:0;font-size:13px;color:var(--mu)}.lgForm{max-width:360px;margin:12px 0 0;display:flex;flex-direction:column;gap:8px}.lgRow{display:flex;gap:8px;align-items:center}.lgRow input{flex:1 1 auto;min-width:0;padding:10px 12px;border-radius:12px;border:1px solid var(--ln);background:var(--cd);color:var(--tx);font:inherit;font-size:14px}.lgRow input::placeholder{color:var(--mu)}.lgRow input:focus{outline:2px solid var(--ac);outline-offset:1px}.lgRow .btn{flex:none;padding:10px 16px;border-radius:10px;font-weight:600;white-space:nowrap}.lgErr{font-size:12.5px;color:var(--pos);margin:0;min-height:16px}</style>
 <style id="menuFix">.mnPop[hidden]{display:none !important}.mnPop{min-width:0 !important;width:max-content !important}.mnseg{width:auto !important;min-width:0}.mnseg button{padding:5px 12px !important;font-size:12px !important;flex:none !important}</style>
 </head>
 <body>
@@ -212,7 +212,7 @@ var TX={
      qty:'Jumlah',items:'item',total:'Total',dl:'Unduh Excel',pv:'Tinjau Hasil',pvTitle:'Pratinjau Hasil Excel',close:'Tutup',pvTbl:'1. Tabel Data',pvChart:'2. Grafik',pvRecap:'2. Grafik & Rekap',dlDone:'File diunduh:',
      loading:'Memuat data…',checking:'Memeriksa sesi…',
      noData:'Belum ada data untuk pilihan ini.',loadErr:'Gagal memuat data',live:'Data dari sheet TOTAL PENJUALAN.',
-     denied:'Halaman ini hanya untuk Admin.',login:'Masukkan password Admin untuk membuka Sales Report.',goLogin:'Buka Dashboard Monitoring',pwPh:'Password Admin',pwBtn:'Masuk',pwEmpty:'Masukkan password terlebih dahulu.',pwBusy:'Memeriksa…',
+     denied:'Halaman ini hanya untuk Admin.',lgTitle:'Masuk Sales Report',login:'Masukkan password Admin untuk membuka halaman ini.',goLogin:'Buka Dashboard Monitoring',pwPh:'Password Admin',pwBtn:'Masuk',pwEmpty:'Masukkan password terlebih dahulu.',pwBusy:'Memeriksa…',
      tryDemo:'Lihat Pratinjau Demo',demoBadge:'Mode Pratinjau Demo — menampilkan data contoh agar tampilan dan ekspor Excel dapat diuji langsung.',
      apiMissing:'Alamat API belum ditemukan. Pastikan config.js tersedia di folder utama atau masuk lewat Dashboard Monitoring.',
      sortNote:'Urutan: selisih turun terbesar dahulu, lalu kenaikan terbesar.',sortNoteAsc:'Urutan: kenaikan terbesar dahulu, lalu selisih turun terbesar.',sortVal:'Urutan: nilai terbesar dahulu.',sortValAsc:'Urutan: nilai terkecil dahulu.',sortPct:'Urutan: persentase terbesar dahulu.',sortPctAsc:'Urutan: persentase terkecil dahulu.',sortQty:'Urutan: jumlah terbesar dahulu.',sortQtyAsc:'Urutan: jumlah terkecil dahulu.',sortDept:'Urutan: berdasarkan departemen (A–Z).',sortDeptAsc:'Urutan: berdasarkan departemen (Z–A).',sortCmpPct:'Urutan: persentase perubahan (%) terbesar dahulu.',sortCmpPctAsc:'Urutan: persentase perubahan (%) terkecil dahulu.',sortCmpVal:'Urutan: nilai periode ini terbesar dahulu.',sortCmpValAsc:'Urutan: nilai periode ini terkecil dahulu.',
@@ -224,7 +224,7 @@ var TX={
      qty:'Qty',items:'items',total:'Total',dl:'Download Excel',pv:'Preview Export',pvTitle:'Excel Export Preview',close:'Close',pvTbl:'1. Data Table',pvChart:'2. Chart',pvRecap:'2. Chart & Recap',dlDone:'Downloaded:',
      loading:'Loading data…',checking:'Checking session…',
      noData:'No data for this selection.',loadErr:'Failed to load data',live:'Data from the TOTAL PENJUALAN sheet.',
-     denied:'This page is for Admin only.',login:'Enter the Admin password to open Sales Report.',goLogin:'Open Dashboard Monitoring',pwPh:'Admin password',pwBtn:'Sign in',pwEmpty:'Please enter the password first.',pwBusy:'Checking…',
+     denied:'This page is for Admin only.',lgTitle:'Sign in to Sales Report',login:'Enter the Admin password to open this page.',goLogin:'Open Dashboard Monitoring',pwPh:'Admin password',pwBtn:'Sign in',pwEmpty:'Please enter the password first.',pwBusy:'Checking…',
      tryDemo:'View Demo Preview',demoBadge:'Demo Preview Mode — showing sample data so you can inspect the layout and Excel export.',
      apiMissing:'API address not found. Make sure config.js exists in the root folder or sign in via Dashboard Monitoring.',
      sortNote:'Order: largest decrease first, then largest increase.',sortNoteAsc:'Order: largest increase first, then largest decrease.',sortVal:'Order: highest value first.',sortValAsc:'Order: lowest value first.',sortPct:'Order: highest share (%) first.',sortPctAsc:'Order: lowest share (%) first.',sortQty:'Order: highest qty first.',sortQtyAsc:'Order: lowest qty first.',sortDept:'Order: by department (A–Z).',sortDeptAsc:'Order: by department (Z–A).',sortCmpPct:'Order: highest change (%) first.',sortCmpPctAsc:'Order: lowest change (%) first.',sortCmpVal:'Order: highest current value first.',sortCmpValAsc:'Order: lowest current value first.',
@@ -1875,20 +1875,21 @@ function openApp(){
 }
 function renderLoginGate(msg,isErr){
  var g=document.getElementById('gate');
+ g.className='lgCard';
  g.hidden=false;
  document.getElementById('app').hidden=true;
  if(!API){
-  g.innerHTML='<p>'+E(T('apiMissing'))+'</p><p style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><a class="btn pr" href="../">'+E(T('goLogin'))+'</a></p>';
+  g.innerHTML='<h3>'+E(T('lgTitle'))+'</h3><p class="lgSub">'+E(T('apiMissing'))+'</p><p style="margin:12px 0 0"><a class="btn pr" href="../">'+E(T('goLogin'))+'</a></p>';
   return;
  }
- g.innerHTML='<p>'+E(msg||T('login'))+'</p>'+
+ g.innerHTML='<h3>'+E(T('lgTitle'))+'</h3>'+
+  '<p class="lgSub">'+E(isErr?T('login'):(msg||T('login')))+'</p>'+
   '<form class="lgForm" id="lgForm" autocomplete="off">'+
    '<div class="lgRow"><input type="password" id="lgPw" placeholder="'+E(T('pwPh'))+'" autocomplete="current-password" autofocus>'+
    '<button class="btn pr" type="submit" id="lgBtn">'+E(T('pwBtn'))+'</button></div>'+
    '<p class="lgErr" id="lgErr">'+(isErr?E(msg):'')+'</p>'+
   '</form>';
  var fm=document.getElementById('lgForm'), pwEl=document.getElementById('lgPw'), bt=document.getElementById('lgBtn'), er=document.getElementById('lgErr');
- if(isErr){g.querySelector('p').textContent=T('login');}
  fm.addEventListener('submit',function(ev){
   ev.preventDefault();
   var pw=(pwEl.value||'');
@@ -1915,6 +1916,7 @@ if(DEMO||((!TK||!API)&&isSandboxPreview)){
  renderLoginGate(T('login'),false);
 }else{
  var gWait=document.getElementById('gate');
+ gWait.className='denied';
  gWait.hidden=false;
  gWait.innerHTML='<p class="mu"><span class="spn"></span>'+T('checking')+'</p>';
  callApi('me',[TK]).then(function(me){
