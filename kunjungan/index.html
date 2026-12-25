@@ -81,11 +81,11 @@ textarea{min-height:120px;resize:vertical;font-size:15px}
 .pend{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
 .pend span{font-size:12px;border:1px solid var(--ln);border-radius:8px;padding:3px 8px;display:inline-flex;align-items:center;gap:6px}
 .hapus-btn{border:1px solid var(--s0);color:var(--s0);background:none;border-radius:7px;padding:1px 8px;font:inherit;font-size:11px;font-weight:600;cursor:pointer}
-.sheet{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center;z-index:50}
+.sheet{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center;z-index:100}
 .sheet[hidden]{display:none}
-.sheet .sc{background:var(--bg);width:100%;max-width:760px;max-height:92vh;overflow:auto;border-radius:16px 16px 0 0;padding:14px}
+.sheet .sc{background:var(--bg);width:100%;max-width:760px;max-height:92vh;overflow:auto;border-radius:16px 16px 0 0;padding:14px 14px calc(24px + env(safe-area-inset-bottom,0px))}
 .spn{display:inline-block;width:12px;height:12px;border:2px solid var(--ln);border-top-color:var(--ac);border-radius:50%;animation:spin .8s linear infinite;vertical-align:-2px;margin-right:7px}
-.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%) translateY(20px);background:var(--tx);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:13px;font-weight:500;box-shadow:0 6px 20px rgba(0,0,0,.22);opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:100;max-width:90vw;text-align:center}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%) translateY(20px);background:var(--tx);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:13px;font-weight:500;box-shadow:0 6px 20px rgba(0,0,0,.22);opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:140;max-width:90vw;text-align:center}
 .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
 .toast.err{background:var(--s0);color:#fff}
 @keyframes spin{to{transform:rotate(360deg)}}
@@ -1280,8 +1280,8 @@ function renderHs(){
       +'<div class="hsHead"><span class="hsDate">'+E(tglPanjang(h.tgl))+'</span>'
       +(h.sumber==='Baru'?'<a class="hsMap" href="'+E(mapsUrl([h.alamat,prmAsli(h.perumahan),h.kecamatan,h.kota]))+'" target="_blank" rel="noopener" title="'+E(T().lihatMaps)+'">'+PIN+' '+E(T().mapsLbl)+'</a>':'')
       +'</div>'
-      +'<div class="hsTitle" title="'+E(h.alamat)+'">'+E(h.alamat)+'</div>'
-      +'<div class="hsSub">'+E([prmLabel(h.perumahan),h.kecamatan,h.kota].filter(Boolean).join(' · '))+'</div>'
+      +'<div class="hsTitle" title="'+E(h.perumahan&&h.perumahan!==NON_PRM?prmLabel(h.perumahan):h.alamat)+'">'+E(h.perumahan&&h.perumahan!==NON_PRM?prmLabel(h.perumahan):h.alamat)+'</div>'
+      +'<div class="hsSub">'+E((h.perumahan&&h.perumahan!==NON_PRM?[h.alamat,h.kecamatan,h.kota]:[prmLabel(h.perumahan),h.kecamatan,h.kota]).filter(Boolean).join(' · '))+'</div>'
       +(metaTags||salesTags?'<div class="hsTags">'+(metaTags?'<div class="hsTagRow">'+metaTags+'</div>':'')+(salesTags?'<div class="hsTagRow">'+salesTags+'</div>':'')+'</div>':'')
       +(h.catatan?catatanHtml(h):'')
       +hsPhotosHtml(h)
