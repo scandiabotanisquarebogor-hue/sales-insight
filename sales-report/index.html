@@ -1316,7 +1316,7 @@ function exportXlsx(){
    cellXml('F'+recHdr,'Qty',1,'s')+
    '</row>');
   mList.forEach(function(mName,mi){
-   var rr=recStart+mi, isCur=(mi===moIdx), mv=recVals[mi], mq=recQtys[mi], hasVal=(mv>0||mq>0||isCur);
+   var rr=recStart+mi, isCur=(!isAllMon&&mi===moIdx), mv=recVals[mi], mq=recQtys[mi], hasVal=(mv>0||mq>0||isCur);
    rowsXml.push('<row r="'+rr+'" ht="19" customHeight="1">'+
     cellXml('D'+rr,mName,8,'s')+
     (isCur?cellXml('E'+rr,{f:'ROUND(E'+totP+'/1.11,0)',v:Math.round(totalP/1.11)},3,'f'):cellXml('E'+rr,hasVal?mv:'',3,hasVal?'n':'e'))+
@@ -1728,7 +1728,7 @@ function renderPreview(){
    body.innerHTML='<div class="pvSplit">'+
     '<div class="pvCard"><canvas id="pvC1" width="440" height="260"></canvas></div>'+
     '<div class="xlWrap"><table class="xlTbl"><thead><tr><th>Month '+"'"+yrShort+'</th><th>Value\n(Include tax)</th><th>Qty</th></tr></thead><tbody>'+
-     mList.map(function(m,mi){var mv=recVals[mi],mq=recQtys[mi],has=(mv>0||mq>0||mi===moIdx);return '<tr><td class="c bld">'+E(m)+'</td><td class="r">'+(has?nf(mv):'')+'</td><td class="c">'+(has?nf(mq):'')+'</td></tr>'}).join('')+
+     mList.map(function(m,mi){var mv=recVals[mi],mq=recQtys[mi],has=(mv>0||mq>0||(!isAllMon&&mi===moIdx));return '<tr><td class="c bld">'+E(m)+'</td><td class="r">'+(has?nf(mv):'')+'</td><td class="c">'+(has?nf(mq):'')+'</td></tr>'}).join('')+
      '<tr><td class="red">TOTAL</td><td class="red">'+nf(pd.recSumVal)+'</td><td class="red">'+nf(pd.recSumQty)+'</td></tr>'+
     '</tbody></table></div>'+
    '</div>';
