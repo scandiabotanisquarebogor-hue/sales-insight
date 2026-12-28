@@ -279,6 +279,65 @@ input[type="date"][data-ic="cal"]::-webkit-calendar-picker-indicator{opacity:0;c
 .kSelOpt:disabled{opacity:.45;cursor:not-allowed}
 </style>
 <style id="menuFix">header .mnPop[hidden]{display:none !important}header .mnPop{min-width:0 !important;width:max-content !important}header .mnseg{width:auto !important;min-width:0}header .mnseg button{padding:5px 12px !important;font-size:12px !important;flex:none !important}</style>
+<style id="kjTimelineCss">
+/* ===== Kunjungan Struktur 2: Chronological Timeline Stream ===== */
+#listHs{display:block!important}
+.tlMonth{
+  font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;
+  color:var(--ac);margin:16px 0 8px;padding-left:2px;display:flex;align-items:center;gap:8px;
+}
+.tlMonth:first-of-type{margin-top:4px}
+.tlMonth::after{content:"";flex:1;height:1px;background:var(--ln)}
+.tlRow{
+  display:grid;grid-template-columns:82px 20px minmax(0,1fr);gap:10px;align-items:stretch;
+}
+.tlDateCol{
+  text-align:right;padding-top:14px;display:flex;flex-direction:column;align-items:flex-end;gap:2px;
+}
+.tlDateCol b{font-size:13px;font-weight:800;color:var(--tx);line-height:1.15}
+.tlDateCol span{font-size:10.5px;color:var(--mu);font-weight:600}
+.tlAxis{position:relative;display:flex;justify-content:center}
+.tlAxis::before{content:"";position:absolute;top:0;bottom:0;width:2px;background:var(--ln);border-radius:99px}
+.tlDot{
+  width:11px;height:11px;border-radius:99px;margin-top:17px;z-index:2;
+  background:var(--ac);border:2px solid var(--bg);box-shadow:0 0 0 2px color-mix(in srgb,var(--ac) 25%,transparent);
+}
+.tlDot.cod{background:#0E7C6B;box-shadow:0 0 0 2px rgba(14,124,107,.25)}
+[data-theme="dark"] .tlDot.cod{background:#4CC390;box-shadow:0 0 0 2px rgba(76,195,144,.25)}
+.tlDot.brosur{background:#C5922E;box-shadow:0 0 0 2px rgba(197,146,46,.28)}
+.tlDot.canv{background:#2B7CB8;box-shadow:0 0 0 2px rgba(43,124,184,.28)}
+.tlCard{
+  margin:0 0 12px 0!important;padding:14px 16px!important;
+  border-radius:16px!important;border:1px solid var(--ln)!important;
+  background:var(--cd)!important;
+  display:flex!important;flex-direction:column;gap:9px;min-width:0;overflow:hidden;
+  transition:border-color .15s,box-shadow .15s;
+}
+.tlCard:hover{border-color:color-mix(in srgb,var(--ac) 55%,var(--ln))!important}
+.tlCardHead{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.tlCardTitleWrap{min-width:0;flex:1 1 200px}
+.tlCard .hsTitle{font-size:15.5px;font-weight:800;line-height:1.25;margin:0;white-space:normal;overflow-wrap:anywhere}
+.tlCard .hsSub{font-size:12px;color:var(--mu);margin-top:3px;line-height:1.35}
+.tlCardActions{display:flex;align-items:center;gap:6px;flex-wrap:wrap;flex:0 0 auto}
+.tlCardActions .hsMap{margin:0;padding:5px 10px;font-size:11.5px;border-radius:99px;white-space:nowrap}
+.tlCard .hsFoot{margin-top:2px;padding-top:8px;border-top:1px solid var(--ln);display:flex;gap:8px;justify-content:flex-end}
+.tlCard .hsFoot .b{flex:0 0 auto;min-width:86px;padding:6px 12px;font-size:12px}
+@media (max-width:600px){
+  .tlRow{grid-template-columns:54px 16px minmax(0,1fr);gap:6px}
+  .tlDateCol{padding-top:12px}
+  .tlDateCol b{font-size:11.5px}
+  .tlDateCol span{font-size:9.5px}
+  .tlDot{width:10px;height:10px;margin-top:15px}
+  .tlCard{padding:12px!important}
+  .tlCard .hsTitle{font-size:14.5px}
+  .tlCard .hsFoot .b{flex:1 1 0;min-width:0}
+}
+</style>
+<style id="noTapFlashCss">
+*,*::before,*::after{-webkit-tap-highlight-color:transparent!important}
+button,a,label,input,select,summary,[role="button"],[role="option"],[tabindex]{-webkit-tap-highlight-color:transparent!important;outline:none}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--ac,#4F5D56);outline-offset:2px}
+</style>
 </head><body>
 <div class="w">
   <header><div class="hl"><span class="eb">Botani · 2026</span><h1 id="appTitle">Aktivitas Sales</h1></div><div class="hr"><a class="btn" href="../" id="backLink" aria-label="Monitoring">‹<span class="bl" id="lblBack"> Monitoring</span></a><div class="mnWrap"><button class="ib" id="mnBtn" type="button" onclick="mnToggle(event)" aria-label="Menu" aria-haspopup="true" aria-expanded="false"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg></button><div class="mnPop" id="mnPop" role="menu" hidden><div class="mnr"><span class="mni"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg></span><span class="mnl" id="mnLblLang">Bahasa</span><span class="mnseg lang"><button type="button" data-lang="id" class="on">ID</button>
@@ -1316,22 +1375,54 @@ function renderHs(){
   });
   $('#sumHs').textContent=T().hsSum(FIL.hs.length);
   var list=FIL.hs.slice(PG.hs*PS,PG.hs*PS+PS);
-  $('#listHs').innerHTML='<div id="top-hs"></div>'+(list.map(function(h){
-    var hasilTags=h.hasil?String(h.hasil).split(',').map(function(x){x=x.trim();return x?'<span class="tag hsl">'+E(x)+'</span>':''}).join(''):'';
-    var metaTags=(h.sektor?'<span class="tag sk">'+E(h.sektor)+'</span>':'')+hasilTags;
-    var salesTags=h.sales.map(function(s){return '<span class="tag">'+E(s)+'</span>'}).join('');
-    return '<div class="card hsCard" data-id="'+E(h.id)+'">'
-      +'<div class="hsHead"><span class="hsDate">'+E(tglPanjang(h.tgl))+'</span>'
-      +(h.sumber==='Baru'?'<a class="hsMap" href="'+E(mapsUrl([h.alamat,prmAsli(h.perumahan),h.kecamatan,h.kota]))+'" target="_blank" rel="noopener" title="'+E(T().lihatMaps)+'">'+PIN+' '+E(T().mapsLbl)+'</a>':'')
-      +'</div>'
-      +'<div class="hsTitle" title="'+E(h.perumahan&&h.perumahan!==NON_PRM?prmLabel(h.perumahan):h.alamat)+'">'+E(h.perumahan&&h.perumahan!==NON_PRM?prmLabel(h.perumahan):h.alamat)+'</div>'
-      +'<div class="hsSub">'+E((h.perumahan&&h.perumahan!==NON_PRM?[h.alamat,h.kecamatan,h.kota]:[prmLabel(h.perumahan),h.kecamatan,h.kota]).filter(Boolean).join(' · '))+'</div>'
-      +(metaTags||salesTags?'<div class="hsTags">'+(metaTags?'<div class="hsTagRow">'+metaTags+'</div>':'')+(salesTags?'<div class="hsTagRow">'+salesTags+'</div>':'')+'</div>':'')
-      +(h.catatan?catatanHtml(h):'')
-      +hsPhotosHtml(h)
-      +(DATA.admin||h.oleh===DATA.u?'<div class="hsFoot"><button type="button" class="b" data-edit="'+E(h.id)+'">'+E(T().editBtn)+'</button><button type="button" class="b danger" data-del="'+E(h.id)+'">'+E(T().delBtn)+'</button></div>':'')
+  var mNamesId=['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+  var mNamesEn=['January','February','March','April','May','June','July','August','September','October','November','December'];
+  var sNamesId=['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
+  var sNamesEn=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  var dNamesId=['Min','Sen','Sel','Rab','Kam','Jum','Sab'];
+  var dNamesEn=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+  var isEn=(localStorage.getItem('si_lang')==='en');
+  var lastMonth='';
+  var html='<div id="top-hs"></div>';
+  if(!list.length){
+    html+='<p class="mu">'+E(T().noHs)+'</p>';
+  } else {
+    list.forEach(function(h){
+      var parts=String(h.tgl||'').split('-');
+      var y=parts[0]||'', mi=Math.max(0,Math.min(11,Number(parts[1]||1)-1)), d=Number(parts[2]||0);
+      var mKey=y+'-'+String(mi+1).padStart(2,'0');
+      var mLabel=(isEn?mNamesEn[mi]:mNamesId[mi])+' '+y;
+      if(mKey!==lastMonth){ lastMonth=mKey; html+='<div class="tlMonth">'+E(mLabel)+'</div>'; }
+      var dtObj=y&&d?new Date(Number(y),mi,d):null;
+      var dayLbl=dtObj?(isEn?dNamesEn[dtObj.getDay()]:dNamesId[dtObj.getDay()]):'';
+      var shortDate=d?(String(d).padStart(2,'0')+' '+(isEn?sNamesEn[mi]:sNamesId[mi])):E(h.tgl||'');
+      var hsStr=String(h.hasil||'');
+      var dotCls=/cod|transaksi/i.test(hsStr)?'cod':(/brosur|flyer|banner/i.test(hsStr)?'brosur':(/canv/i.test(hsStr)?'canv':''));
+      var hasilTags=h.hasil?String(h.hasil).split(',').map(function(x){x=x.trim();return x?'<span class="tag hsl">'+E(x)+'</span>':''}).join(''):'';
+      var metaTags=(h.sektor?'<span class="tag sk">'+E(h.sektor)+'</span>':'')+hasilTags;
+      var salesTags=h.sales.map(function(s){return '<span class="tag">'+E(s)+'</span>'}).join('');
+      var topTitle=h.perumahan&&h.perumahan!==NON_PRM?prmLabel(h.perumahan):h.alamat;
+      var subAddr=(h.perumahan&&h.perumahan!==NON_PRM?[h.alamat,h.kecamatan,h.kota]:[prmLabel(h.perumahan),h.kecamatan,h.kota]).filter(Boolean).join(' · ');
+      html+='<div class="tlRow">'
+        +'<div class="tlDateCol"><b>'+E(shortDate)+'</b>'+(dayLbl?'<span>'+E(dayLbl)+'</span>':'')+'</div>'
+        +'<div class="tlAxis"><span class="tlDot '+dotCls+'"></span></div>'
+        +'<div class="card hsCard tlCard" data-id="'+E(h.id)+'">'
+          +'<div class="tlCardHead">'
+            +'<div class="tlCardTitleWrap">'
+              +'<div class="hsTitle" title="'+E(topTitle)+'">'+E(topTitle)+'</div>'
+              +'<div class="hsSub">'+E(subAddr)+'</div>'
+            +'</div>'
+            +(h.sumber==='Baru'?'<div class="tlCardActions"><a class="hsMap" href="'+E(mapsUrl([h.alamat,prmAsli(h.perumahan),h.kecamatan,h.kota]))+'" target="_blank" rel="noopener" title="'+E(T().lihatMaps)+'">'+PIN+' '+E(T().mapsLbl)+'</a></div>':'')
+          +'</div>'
+          +(metaTags||salesTags?'<div class="hsTags">'+(metaTags?'<div class="hsTagRow">'+metaTags+'</div>':'')+(salesTags?'<div class="hsTagRow">'+salesTags+'</div>':'')+'</div>':'')
+          +(h.catatan?catatanHtml(h):'')
+          +hsPhotosHtml(h)
+          +(DATA.admin||h.oleh===DATA.u?'<div class="hsFoot"><button type="button" class="b" data-edit="'+E(h.id)+'">'+E(T().editBtn)+'</button><button type="button" class="b danger" data-del="'+E(h.id)+'">'+E(T().delBtn)+'</button></div>':'')
+        +'</div>'
       +'</div>';
-  }).join('')||'<p class="mu">'+E(T().noHs)+'</p>');
+    });
+  }
+  $('#listHs').innerHTML=html;
   pager($('#pgHs'),'hs',FIL.hs.length,renderHs);
 }
 $('#listHs').addEventListener('click',function(e){
