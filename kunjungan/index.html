@@ -234,6 +234,50 @@ input,select,textarea{border-radius:12px}
 <style id="menuGrid">header .mnPop{display:grid !important;grid-template-columns:30px max-content max-content;column-gap:12px;row-gap:8px;align-items:center;width:max-content;max-width:calc(100vw - 32px);padding:10px 12px}header .mnr{display:contents !important}header .mni{grid-column:1;width:30px;height:30px}header .mnl{grid-column:2;justify-self:start;flex:none;white-space:nowrap}header .mnseg{grid-column:3;justify-self:end;width:164px;display:flex !important}header .mnseg button{flex:1 1 0;min-width:0;padding:5px 3px !important;font-size:12px !important;white-space:nowrap}</style>
 <style id="lgGateCss">.lgForm{max-width:340px;margin:10px 0 0;display:flex;flex-direction:column;gap:8px}.lgRow{display:flex;gap:8px;align-items:center}.lgRow input{flex:1 1 auto;min-width:0}.lgRow .b{flex:none;white-space:nowrap}.lgErr{font-size:12.5px;color:var(--s0);margin:0;min-height:16px}</style>
 <style id="hsCardPolish">#listHs{align-items:stretch !important}.hsCard{display:flex;flex-direction:column;height:100%;min-width:0;overflow:hidden;padding:14px 16px;gap:8px}.hsHead{display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;min-width:0}.hsDate{font-size:11px;font-weight:600;color:var(--ac);border:1px solid color-mix(in srgb,var(--ac) 45%,transparent);background:color-mix(in srgb,var(--ac) 10%,transparent);border-radius:99px;padding:2px 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}.hsMap{display:inline-flex;align-items:center;gap:4px;font-size:11.5px;font-weight:600;color:var(--s1);text-decoration:none;border:1px solid color-mix(in srgb,var(--s1) 45%,transparent);border-radius:99px;padding:2px 9px;white-space:nowrap;flex:none}.hsMap:hover{background:color-mix(in srgb,var(--s1) 12%,transparent)}.hsTitle{font-weight:700;font-size:14.5px;line-height:1.35;margin:0;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}.hsSub{color:var(--mu);font-size:12.5px;line-height:1.35;margin:-2px 0 0;overflow-wrap:anywhere}.hsTags{display:flex;flex-direction:column;gap:5px}.hsTagRow{display:flex;flex-wrap:wrap;gap:5px;align-items:center}.hsTagRow .tag{margin:0;padding:2px 8px;font-size:11.5px;line-height:1.4}.hsTagRow .tag.hsl{color:var(--ac);border-color:color-mix(in srgb,var(--ac) 40%,transparent);background:color-mix(in srgb,var(--ac) 8%,transparent);font-weight:600}.hsNote{margin:0;color:var(--mu);font-size:13px;line-height:1.45;white-space:pre-line;overflow-wrap:anywhere}.hsPhotos{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:2px}.hsPhotos.expanded{grid-template-columns:repeat(auto-fill,minmax(68px,1fr))}.hsThumb{position:relative;display:block;aspect-ratio:1/1;border-radius:9px;overflow:hidden;border:1px solid var(--ln);background:color-mix(in srgb,var(--tx) 6%,transparent);padding:0;cursor:pointer}.hsThumb img{width:100%;height:100%;object-fit:cover;display:block}.hsMore{position:absolute;inset:0;background:rgba(0,0,0,.62);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;letter-spacing:.02em;border:0;width:100%;height:100%;cursor:pointer;font-family:inherit}.hsLess{grid-column:1/-1;justify-self:start;background:none;border:0;color:var(--ac);font:inherit;font-size:12px;font-weight:600;padding:2px 0;cursor:pointer}.hsFoot{margin-top:auto;padding-top:10px;border-top:1px solid var(--ln);display:grid;grid-template-columns:1fr 1fr;gap:8px}.hsFoot .b{padding:7px 10px;font-size:13px;text-align:center}@media (max-width:899px){.hsCard{padding:12px 13px}.hsPhotos{grid-template-columns:repeat(4,minmax(0,1fr))}}</style>
+<style id="kCustomUiCss">
+/* Clean custom chip checkboxes (Sales yang Bertugas, Hasil Kunjungan) */
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.chips label{border:1px solid var(--ln);background:var(--cd);color:var(--tx);border-radius:18px;padding:7px 13px 7px 10px;font-size:13px;line-height:1.2;cursor:pointer;display:inline-flex;align-items:center;gap:8px;transition:background .15s,border-color .15s,color .15s;user-select:none;-webkit-tap-highlight-color:transparent;width:auto}
+.chips label:hover{border-color:var(--ac)}
+.chips label:has(input:checked){background:var(--soft,#e6eae7);border-color:var(--ac);color:var(--tx)}
+.chips input[type="checkbox"]{-webkit-appearance:none;appearance:none;flex:0 0 16px;width:16px!important;height:16px!important;min-width:16px;min-height:16px;padding:0!important;margin:0!important;border:1.5px solid var(--mu);border-radius:5px!important;background:var(--cd);display:inline-grid;place-content:center;cursor:pointer;transition:background .15s,border-color .15s,box-shadow .15s;box-sizing:border-box}
+.chips input[type="checkbox"]::after{content:"";width:10px;height:10px;transform:scale(0);transition:transform .12s ease-in-out;background:no-repeat center/contain url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 10' fill='none' stroke='%23ffffff' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1.5 5.2L4.5 8.2L10.5 1.8'/%3E%3C/svg%3E")}
+.chips input[type="checkbox"]:checked{background:var(--btn,var(--ac));border-color:var(--btn,var(--ac))}
+.chips input[type="checkbox"]:checked::after{transform:scale(1)}
+.chips input[type="checkbox"]:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+
+/* Avoid duplicate calendar icon on date inputs that already have data-ic="cal" */
+input[type="date"][data-ic="cal"]{position:relative}
+input[type="date"][data-ic="cal"]::-webkit-calendar-picker-indicator{opacity:0;cursor:pointer;width:30px;height:100%}
+
+/* Theme-matched custom select popovers */
+.kSelWrap{position:relative;display:block;width:100%;min-width:0}
+.kSelWrap>select.kSelNative{position:absolute!important;inset:0!important;width:1px!important;height:1px!important;opacity:0!important;pointer-events:none!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;padding:0!important;margin:0!important;border:0!important}
+.kSelBtn{width:100%;display:flex;align-items:center;gap:8px;border:1px solid var(--ln);background:var(--cd);color:var(--tx);border-radius:12px;padding:9px 11px;font:inherit;font-size:14px;line-height:1.25;text-align:left;cursor:pointer;min-width:0;transition:border-color .15s,background .15s,box-shadow .15s;box-sizing:border-box}
+.kSelBtn:hover{border-color:var(--ac)}
+.kSelBtn:focus-visible,.kSelWrap.open>.kSelBtn{outline:none;border-color:var(--ac);box-shadow:0 0 0 2px color-mix(in srgb,var(--ac) 20%,transparent)}
+.kSelBtn:disabled{opacity:.55;cursor:not-allowed}
+.row3 .kSelBtn{height:40px;padding:0 10px;font-size:13px}
+.mp .kSelBtn{background:var(--bg);border-radius:10px;padding:9px 10px}
+.kSelIc{display:inline-flex;align-items:center;justify-content:center;flex:0 0 15px;width:15px;height:15px;color:var(--ac)}
+.kSelIc svg{width:15px;height:15px;display:block}
+.kSelTxt{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.kSelChv{display:inline-flex;align-items:center;justify-content:center;flex:0 0 14px;width:14px;height:14px;color:var(--mu);transition:transform .16s ease}
+.kSelChv svg{width:14px;height:14px;display:block}
+.kSelWrap.open>.kSelBtn .kSelChv{transform:rotate(180deg)}
+.kSelPop{display:none;position:absolute;top:calc(100% + 5px);left:0;min-width:100%;max-width:min(92vw,340px);max-height:260px;overflow-y:auto;background:var(--cd);border:1px solid var(--ln);border-radius:14px;padding:5px;box-shadow:0 12px 32px rgba(0,0,0,.18);z-index:220;box-sizing:border-box}
+[data-theme="dark"] .kSelPop{box-shadow:0 14px 36px rgba(0,0,0,.5)}
+.kSelWrap.open>.kSelPop{display:block}
+.kSelWrap.up>.kSelPop{top:auto;bottom:calc(100% + 5px)}
+.kSelWrap.right>.kSelPop{left:auto;right:0}
+.kSelOpt{width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;border:0;background:transparent;color:var(--tx);font:inherit;font-size:13.5px;line-height:1.3;text-align:left;padding:9px 11px;border-radius:10px;cursor:pointer;box-sizing:border-box}
+.kSelOpt:hover{background:var(--soft,#e6eae7)}
+.kSelOpt.on{background:var(--soft,#e6eae7);color:var(--tx);font-weight:600}
+.kSelOpt .kSelLbl{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.kSelOpt .kSelChk{flex:0 0 14px;width:14px;height:14px;color:var(--ac);display:inline-flex;align-items:center;justify-content:center;opacity:0}
+.kSelOpt.on .kSelChk{opacity:1}
+.kSelOpt:disabled{opacity:.45;cursor:not-allowed}
+</style>
 <style id="menuFix">header .mnPop[hidden]{display:none !important}header .mnPop{min-width:0 !important;width:max-content !important}header .mnseg{width:auto !important;min-width:0}header .mnseg button{padding:5px 12px !important;font-size:12px !important;flex:none !important}</style>
 </head><body>
 <div class="w">
@@ -1366,7 +1410,7 @@ function tag(){
   document.querySelectorAll('select:not(.p)').forEach(function(s){
     if(s.closest('#lg')) return;
     var o=s.options[0]; var txt=(o?o.text:'')+' '+(s.id||'');
-    var k=pick(txt); if(k) s.dataset.ic=k; else delete s.dataset.ic;
+    var k=pick(txt); if(k){if(s.dataset.ic!==k)s.dataset.ic=k;} else if('ic' in s.dataset) delete s.dataset.ic;
   });
   document.querySelectorAll('input[type=text],input:not([type]),input[type=search],input[type=date]').forEach(function(i){
     if(i.closest('#lg')) return;
@@ -1374,12 +1418,213 @@ function tag(){
     var k='';
     if(/cari|search|keyword/i.test(ph)) k='search';
     else if(/tanggal|bulan|date|month/i.test(ph)||i.type==='date') k='cal';
-    if(k) i.dataset.ic=k; else delete i.dataset.ic;
+    if(k){if(i.dataset.ic!==k)i.dataset.ic=k;} else if('ic' in i.dataset) delete i.dataset.ic;
   });
 }
 tag();
 new MutationObserver(function(){tag()}).observe(document.body,{childList:true,subtree:true});
 })();</script>
 <script>
+</script>
+<script id="kCustomSelJs">
+(function(){
+  var ICONS = {
+    search:'<circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/>',
+    cal:'<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',
+    user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>',
+    pin:'<path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/>',
+    home:'<path d="M3 10l9-7 9 7v10a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>',
+    box:'<path d="M3 7l9-4 9 4v10l-9 4-9-4z"/><path d="M3 7l9 4 9-4M12 11v10"/>',
+    tag:'<path d="M20.6 13.4l-7.2 7.2a2 2 0 0 1-2.8 0L3 12V3h9l8.6 8.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.5"/>',
+    grid:'<rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/>',
+    layers:'<path d="M12 2l10 5-10 5L2 7z"/><path d="M2 12l10 5 10-5M2 17l10 5 10-5"/>',
+    sort:'<path d="M3 6h13M3 12h9M3 18h5M17 4v16M21 16l-4 4-4-4"/>',
+    clip:'<rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/>'
+  };
+  var CHV_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>';
+  var CHK_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>';
+
+  function closeAll(except){
+    document.querySelectorAll('.kSelWrap.open').forEach(function(w){
+      if (w !== except) w.classList.remove('open','up','right');
+    });
+  }
+
+  function optsSig(sel){
+    var parts = [sel.selectedIndex, sel.disabled ? 1 : 0];
+    for (var i = 0; i < sel.options.length; i++) {
+      var o = sel.options[i];
+      parts.push(o.value + '\x01' + o.textContent + '\x01' + (o.disabled ? 1 : 0));
+    }
+    return parts.join('\x02');
+  }
+
+  function syncWrap(sel, wrap, btn, icEl, txtEl, pop, force){
+    var icKey = sel.dataset.ic || '';
+    if (icEl.dataset.curIc !== icKey) {
+      icEl.dataset.curIc = icKey;
+      if (icKey && ICONS[icKey]) {
+        icEl.style.display = 'inline-flex';
+        icEl.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + ICONS[icKey] + '</svg>';
+      } else {
+        icEl.style.display = 'none';
+        icEl.innerHTML = '';
+      }
+    }
+    var opt = sel.options[sel.selectedIndex] || sel.options[0];
+    var newTxt = opt ? opt.textContent : '';
+    if (txtEl.textContent !== newTxt) txtEl.textContent = newTxt;
+    btn.disabled = !!sel.disabled;
+    var aria = sel.getAttribute('aria-label');
+    if (aria && btn.getAttribute('aria-label') !== aria) btn.setAttribute('aria-label', aria);
+
+    var sig = optsSig(sel);
+    if (!force && pop.dataset.sig === sig) return;
+    pop.dataset.sig = sig;
+
+    var frag = document.createDocumentFragment();
+    Array.prototype.forEach.call(sel.options, function(o, idx){
+      var item = document.createElement('button');
+      item.type = 'button';
+      item.className = 'kSelOpt' + (idx === sel.selectedIndex ? ' on' : '');
+      item.disabled = !!o.disabled;
+      var lbl = document.createElement('span');
+      lbl.className = 'kSelLbl';
+      lbl.textContent = o.textContent;
+      var chk = document.createElement('span');
+      chk.className = 'kSelChk';
+      chk.innerHTML = CHK_SVG;
+      item.appendChild(lbl);
+      item.appendChild(chk);
+      item.addEventListener('click', function(ev){
+        ev.preventDefault();
+        ev.stopPropagation();
+        if (o.disabled) return;
+        var changed = (sel.selectedIndex !== idx);
+        sel.selectedIndex = idx;
+        sel.value = o.value;
+        wrap.classList.remove('open','up','right');
+        syncWrap(sel, wrap, btn, icEl, txtEl, pop, false);
+        if (changed) sel.dispatchEvent(new Event('change', { bubbles: true }));
+      });
+      frag.appendChild(item);
+    });
+    pop.innerHTML = '';
+    pop.appendChild(frag);
+  }
+
+  function positionPop(wrap, btn, pop){
+    wrap.classList.remove('up','right');
+    var br = btn.getBoundingClientRect();
+    var vw = window.innerWidth || document.documentElement.clientWidth;
+    var vh = window.innerHeight || document.documentElement.clientHeight;
+    var estH = Math.min(260, Math.max(48, pop.scrollHeight || 180));
+    var spaceBelow = vh - br.bottom - 16;
+    var spaceAbove = br.top - 16;
+    if (spaceBelow < estH && spaceAbove > spaceBelow) {
+      wrap.classList.add('up');
+    }
+    var popW = Math.max(br.width, pop.offsetWidth || br.width);
+    if (br.left + popW > vw - 10 && br.right - popW >= 8) {
+      wrap.classList.add('right');
+    }
+  }
+
+  function upgradeSelect(sel){
+    if (!sel || sel.dataset.kSelDone === '1') return;
+    if (sel.closest('#viewer')) return;
+    if (sel.multiple || (sel.size && sel.size > 1)) return;
+    sel.dataset.kSelDone = '1';
+    sel.classList.add('kSelNative');
+
+    var wrap = document.createElement('div');
+    wrap.className = 'kSelWrap';
+    var btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'kSelBtn';
+    var icEl = document.createElement('span');
+    icEl.className = 'kSelIc';
+    var txtEl = document.createElement('span');
+    txtEl.className = 'kSelTxt';
+    var chvEl = document.createElement('span');
+    chvEl.className = 'kSelChv';
+    chvEl.innerHTML = CHV_SVG;
+    btn.appendChild(icEl);
+    btn.appendChild(txtEl);
+    btn.appendChild(chvEl);
+
+    var pop = document.createElement('div');
+    pop.className = 'kSelPop';
+    pop.setAttribute('role', 'listbox');
+
+    sel.parentNode.insertBefore(wrap, sel);
+    wrap.appendChild(sel);
+    wrap.appendChild(btn);
+    wrap.appendChild(pop);
+
+    var doSync = function(){ syncWrap(sel, wrap, btn, icEl, txtEl, pop, false); };
+    doSync();
+
+    btn.addEventListener('click', function(ev){
+      ev.preventDefault();
+      ev.stopPropagation();
+      if (sel.disabled) return;
+      var wasOpen = wrap.classList.contains('open');
+      closeAll(wrap);
+      if (!wasOpen) {
+        syncWrap(sel, wrap, btn, icEl, txtEl, pop, true);
+        wrap.classList.add('open');
+        positionPop(wrap, btn, pop);
+        var active = pop.querySelector('.kSelOpt.on');
+        if (active && active.scrollIntoView) active.scrollIntoView({ block: 'nearest' });
+      } else {
+        wrap.classList.remove('open','up','right');
+      }
+    });
+
+    sel.addEventListener('change', doSync);
+
+    var timer = null;
+    new MutationObserver(function(){
+      if (timer) return;
+      timer = setTimeout(function(){ timer = null; doSync(); }, 0);
+    }).observe(sel, {
+      childList: true,
+      subtree: true,
+      attributes: true,
+      attributeFilter: ['data-ic', 'disabled', 'aria-label']
+    });
+  }
+
+  function scan(){
+    document.querySelectorAll('select:not([data-k-sel-done="1"])').forEach(upgradeSelect);
+  }
+
+  document.addEventListener('click', function(ev){
+    if (!ev.target.closest || !ev.target.closest('.kSelWrap')) closeAll();
+  });
+  document.addEventListener('keydown', function(ev){
+    if (ev.key === 'Escape') closeAll();
+  });
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', scan);
+  } else {
+    scan();
+  }
+  setTimeout(scan, 150);
+  var scanTimer = null;
+  new MutationObserver(function(muts){
+    var need = false;
+    for (var i = 0; i < muts.length; i++) {
+      var t = muts[i].target;
+      if (t && t.closest && (t.closest('.kSelPop') || t.closest('.kSelIc'))) continue;
+      if (muts[i].addedNodes && muts[i].addedNodes.length) { need = true; break; }
+    }
+    if (need && !scanTimer) {
+      scanTimer = setTimeout(function(){ scanTimer = null; scan(); }, 20);
+    }
+  }).observe(document.body, { childList: true, subtree: true });
+})();
 </script>
 </body></html>
