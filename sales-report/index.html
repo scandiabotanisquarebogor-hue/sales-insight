@@ -186,6 +186,7 @@ td.nm small{color:var(--mu)}
   #app>#tabs{
     grid-column:1;
     grid-row:2 / span 4;
+    align-self:start!important;
     position:sticky;
     top:16px;
     flex-direction:column!important;
@@ -197,6 +198,7 @@ td.nm small{color:var(--mu)}
     border:1px solid var(--ln)!important;
     margin:0!important;
     width:100%!important;
+    box-shadow:none!important;
   }
   #app>#tabs button{
     text-align:left!important;
@@ -205,10 +207,21 @@ td.nm small{color:var(--mu)}
     padding:10px 13px!important;
     border-radius:11px!important;
     font-size:13.5px!important;
+    border:0!important;
+    border-bottom:0!important;
+    box-shadow:none!important;
   }
-  #app>.card{grid-column:2;min-width:0}
-  #app>#note{grid-column:2;margin:0}
-  #app>.hr{grid-column:2;margin-top:2px!important}
+  #app>#tabs button::after{display:none!important;content:none!important}
+  #app>#tabs button.on,#app>#tabs button[aria-selected="true"],#app>#tabs button.active{
+    background:var(--soft,rgba(79,93,86,.14))!important;
+    color:var(--tx)!important;
+    font-weight:700!important;
+    border:0!important;
+    border-bottom:0!important;
+  }
+  #app>.card{grid-column:2;min-width:0;grid-row:2}
+  #app>#note{grid-column:2;grid-row:3;margin:0}
+  #app>.hr{grid-column:2;grid-row:4;margin-top:2px!important}
 }
 
 /* Switchable Chart Card (Donut / Bar / Gradient Line) */
@@ -289,16 +302,36 @@ td.nm small{color:var(--mu)}
 #srInspBack{position:fixed;inset:0;background:rgba(0,0,0,.42);z-index:180;opacity:0;pointer-events:none;transition:opacity .18s}
 #srInspBack.open{opacity:1;pointer-events:auto}
 #srInsp{
-  position:fixed;top:0;right:0;bottom:0;width:min(400px,94vw);
+  position:fixed;top:0;right:0;bottom:0;width:min(440px,94vw);
   background:var(--cd);color:var(--tx);border-left:1px solid var(--ln);
   z-index:190;transform:translateX(102%);transition:transform .22s ease;
-  display:flex;flex-direction:column;padding:20px 18px;gap:14px;overflow-y:auto;
+  display:flex;flex-direction:column;padding:20px 18px 28px;gap:14px;
+  overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;
   box-shadow:-12px 0 36px rgba(0,0,0,.22);
 }
 #srInsp.open{transform:translateX(0)}
+#srInsp,#srInsp *{box-sizing:border-box}
+#srInsp>*{flex:0 0 auto;min-width:0;max-width:100%}
+#srInsp .srInspBox,#srInsp .srInspGrid{min-width:0;max-width:100%}
+#srInsp .srMTbl{min-width:0!important;width:100%!important;table-layout:fixed;border-collapse:collapse;font-size:11.5px;margin-top:4px}
+#srInsp .srMTbl th:nth-child(1),#srInsp .srMTbl td:nth-child(1){width:31%}
+#srInsp .srMTbl th:nth-child(2),#srInsp .srMTbl td:nth-child(2){width:17%}
+#srInsp .srMTbl th:nth-child(3),#srInsp .srMTbl td:nth-child(3){width:52%}
+#srInsp .srMTbl td,#srInsp .srMTbl th{padding:6px 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 @media (max-width:640px){
-  #srInsp{top:auto;left:0;right:0;bottom:0;width:100%;max-height:78vh;border-left:0;border-top:1px solid var(--ln);border-radius:20px 20px 0 0;transform:translateY(102%)}
+  #srInsp{top:auto;left:0;right:0;bottom:0;width:100%!important;max-width:100vw!important;max-height:84vh;padding:16px 14px 26px;border-left:0;border-top:1px solid var(--ln);border-radius:20px 20px 0 0;transform:translateY(102%);overflow-x:hidden}
   #srInsp.open{transform:translateY(0)}
+  #srInsp .srMBars{gap:2px;height:118px}
+  #srInsp .srMBCol{flex:1 1 0;min-width:0;gap:3px}
+  #srInsp .srMBBar{max-width:18px;border-radius:4px 4px 2px 2px}
+  #srInsp .srMBVal{font-size:7.2px;letter-spacing:-.03em}
+  #srInsp .srMBLbls{gap:2px}
+  #srInsp .srMBLbls span{flex:1 1 0;min-width:0;font-size:8.5px}
+  #srInsp .srMTbl{font-size:11px}
+  #srInsp .srMTbl th:nth-child(1),#srInsp .srMTbl td:nth-child(1){width:30%}
+  #srInsp .srMTbl th:nth-child(2),#srInsp .srMTbl td:nth-child(2){width:16%}
+  #srInsp .srMTbl th:nth-child(3),#srInsp .srMTbl td:nth-child(3){width:54%}
+  #srInsp .srMTbl td,#srInsp .srMTbl th{padding:6px 3px}
 }
 .srInspHead{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;padding-bottom:12px;border-bottom:1px solid var(--ln)}
 .srInspHead h3{font-size:17px;font-weight:800;line-height:1.25;margin:4px 0 0}
@@ -311,11 +344,30 @@ td.nm small{color:var(--mu)}
 .srInspBar{height:8px;border-radius:99px;background:var(--ln);overflow:hidden;margin-top:6px}
 .srInspBar>i{display:block;height:100%;background:var(--ac);border-radius:99px}
 .srInspNote{font-size:11.5px;color:var(--mu);line-height:1.45;padding:10px 12px;border-radius:12px;background:var(--inbg,var(--bg));border:1px solid var(--ln)}
+.srInspSeg{display:inline-flex;background:var(--bg);border:1px solid var(--ln);border-radius:9px;padding:2px;gap:2px}
+.srInspSeg button{border:0;background:transparent;color:var(--mu);font:inherit;font-size:11px;font-weight:700;padding:4px 10px;border-radius:7px;cursor:pointer}
+.srInspSeg button.on{background:var(--ac);color:#fff}
+[data-theme="dark"] .srInspSeg button.on{color:#121715}
+.srMBars{display:flex;align-items:flex-end;gap:4px;height:132px;padding:18px 0 2px;border-bottom:1px solid var(--ln);width:100%;min-width:0}
+.srMBCol{flex:1 1 0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:4px;min-width:0}
+.srMBVal{font-size:9px;font-weight:700;color:var(--tx);white-space:nowrap;line-height:1;font-variant-numeric:tabular-nums}
+.srMBBar{width:100%;max-width:26px;border-radius:6px 6px 2px 2px;background:var(--soft,rgba(79,93,86,.3));min-height:3px;transition:height .2s ease}
+.srMBCol.peak .srMBBar{background:var(--ac)}
+.srMBCol.zero .srMBBar{background:var(--ln);opacity:.45;min-height:2px}
+.srMBLbls{display:flex;gap:4px;padding:5px 0 0;width:100%;min-width:0}
+.srMBLbls span{flex:1 1 0;text-align:center;font-size:9.5px;font-weight:600;color:var(--mu);min-width:0}
+.srMTbl{width:100%;border-collapse:collapse;font-size:11.5px;margin-top:4px}
+.srMTbl th{text-align:left;font-size:10px;text-transform:uppercase;color:var(--mu);padding:6px 4px;border-bottom:1px solid var(--ln)}
+.srMTbl td{padding:6px 4px;border-bottom:1px solid var(--ln);font-variant-numeric:tabular-nums}
+.srMTbl tr:last-child td{border-bottom:0}
+.srMTbl .r{text-align:right}
+.srMTbl tr.peakRow td{font-weight:700;color:var(--ac)}
 </style>
 <style id="noTapFlashCss">
 *,*::before,*::after{-webkit-tap-highlight-color:transparent!important}
 button,a,label,input,select,summary,[role="button"],[role="option"],[tabindex]{-webkit-tap-highlight-color:transparent!important;outline:none}
-button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--ac,#4F5D56);outline-offset:2px}
+input:focus,input:focus-visible,textarea:focus,textarea:focus-visible{outline:none!important}
+button:focus-visible,a:focus-visible{outline:2px solid var(--ac,#4F5D56);outline-offset:2px}
 </style>
 </head>
 <body>
@@ -355,19 +407,19 @@ var TX={
  id:{title:'Laporan Penjualan',sub:'Ringkasan performa penjualan & perbandingan periode.',tabDept:'Departemen',tabProd:'Produk',tabCmp:'Komparasi',
      month:'Bulan',sortBy:'Urut',sortValOpt:'Nilai',sortPctOpt:'Persentase (%)',sortQtyOpt:'Jumlah',sortDeptOpt:'Departemen',sortDiffOpt:'Selisih',dirDesc:'↓ Besar',dirAsc:'↑ Kecil',dirDescTitle:'Urutan: terbesar dahulu (klik untuk balik)',dirAscTitle:'Urutan: terkecil dahulu (klik untuk balik)',dim:'Dimensi',cmp:'Bandingkan',vsLY:'vs Tahun Lalu',vsLM:'vs Bulan Lalu',
      search:'Cari produk atau kode… pisah dengan /',
-     no:'No',val:'Nilai (termasuk pajak)',valProd:'Nilai',valProd:'Nilai',share:'Kontribusi',cur:'Nilai periode ini',prev:'Nilai pembanding',diff:'Selisih',diffp:'Selisih %',
+     no:'No',val:'Nilai (termasuk pajak)',valProd:'Nilai',share:'Kontribusi',cur:'Nilai periode ini',prev:'Nilai pembanding',diff:'Selisih',diffp:'Selisih %',
      qty:'Jumlah',items:'item',total:'Total',dl:'Unduh Excel',pv:'Tinjau Hasil',pvTitle:'Pratinjau Hasil Excel',close:'Tutup',pvTbl:'1. Tabel Data',pvChart:'2. Grafik',pvRecap:'2. Grafik & Rekap',dlDone:'File diunduh:',
      loading:'Memuat data…',checking:'Memeriksa sesi…',
      noData:'Belum ada data untuk pilihan ini.',loadErr:'Gagal memuat data',live:'Data dari sheet TOTAL PENJUALAN.',
-     denied:'Halaman ini hanya untuk Admin.',lgTitle:'Masuk Sales Report',login:'Masukkan password Admin untuk membuka halaman ini.',goLogin:'Buka Dashboard Monitoring',pwPh:'Password Admin',pwBtn:'Masuk',pwEmpty:'Masukkan password terlebih dahulu.',pwBusy:'Memeriksa…',
+     denied:'Halaman ini hanya untuk Admin.',lgTitle:'Masuk Laporan Penjualan',login:'Masukkan password Admin untuk membuka halaman ini.',goLogin:'Buka Dashboard Monitoring',pwPh:'Password Admin',pwBtn:'Masuk',pwEmpty:'Masukkan password terlebih dahulu.',pwBusy:'Memeriksa…',
      tryDemo:'Lihat Pratinjau Demo',demoBadge:'Mode Pratinjau Demo — menampilkan data contoh agar tampilan dan ekspor Excel dapat diuji langsung.',
      apiMissing:'Alamat API belum ditemukan. Pastikan config.js tersedia di folder utama atau masuk lewat Dashboard Monitoring.',
      sortNote:'Urutan: selisih turun terbesar dahulu, lalu kenaikan terbesar.',sortNoteAsc:'Urutan: kenaikan terbesar dahulu, lalu selisih turun terbesar.',sortVal:'Urutan: nilai terbesar dahulu.',sortValAsc:'Urutan: nilai terkecil dahulu.',sortPct:'Urutan: persentase terbesar dahulu.',sortPctAsc:'Urutan: persentase terkecil dahulu.',sortQty:'Urutan: jumlah terbesar dahulu.',sortQtyAsc:'Urutan: jumlah terkecil dahulu.',sortDept:'Urutan: berdasarkan departemen (A–Z).',sortDeptAsc:'Urutan: berdasarkan departemen (Z–A).',sortCmpPct:'Urutan: persentase perubahan (%) terbesar dahulu.',sortCmpPctAsc:'Urutan: persentase perubahan (%) terkecil dahulu.',sortCmpVal:'Urutan: nilai periode ini terbesar dahulu.',sortCmpValAsc:'Urutan: nilai periode ini terkecil dahulu.',
-     dimDept:'Departemen',dimProd:'Produk',dimSup:'Pemasok',lang:'Bahasa',theme:'Tema',sys:'Sistem',dark:'Gelap',light:'Terang',back:'Monitoring',ref:'Muat ulang',prevPg:'‹ Sebelumnya',nextPg:'Berikutnya ›',pgOf:'Hal.',allDept:'Semua Departemen',selDept:'Departemen',viewDeptProd:'Lihat Produk Departemen Ini ›',selSup:'Supplier',addSup:'+ Tambah Supplier',editSup:'Edit',supName:'Nama Supplier',supKw:'Keyword (pisah dengan /)',supNamePh:'Contoh: Anugerah',supKwPh:'Contoh: Annlide/Anderson/Aiden/Sean',save:'Simpan',cancel:'Batal',del:'Hapus',supSaved:'Keyword supplier tersimpan',supSyncErr:'Gagal sinkron ke server',reset:'Reset',refDone:'Data diperbarui'},
+     dimDept:'Departemen',dimProd:'Produk',dimSup:'Supplier',lang:'Bahasa',theme:'Tema',sys:'Sistem',dark:'Gelap',light:'Terang',back:'Monitoring',ref:'Muat ulang',prevPg:'‹ Sebelumnya',nextPg:'Berikutnya ›',pgOf:'Hal.',allDept:'Semua Departemen',selDept:'Departemen',viewDeptProd:'Lihat Produk Departemen Ini ›',selSup:'Supplier',addSup:'+ Tambah Supplier',editSup:'Edit',supName:'Nama Supplier',supKw:'Keyword (pisah dengan /)',supNamePh:'Contoh: Anugerah',supKwPh:'Contoh: Annlide/Anderson/Aiden/Sean',save:'Simpan',cancel:'Batal',del:'Hapus',supSaved:'Keyword supplier tersimpan',supSyncErr:'Gagal sinkron ke server',reset:'Reset',refDone:'Data diperbarui'},
  en:{title:'Sales Report',sub:'Sales performance summary & period comparison.',tabDept:'Department',tabProd:'Product',tabCmp:'Compare',
      month:'Month',sortBy:'Sort',sortValOpt:'Value',sortPctOpt:'Share (%)',sortQtyOpt:'Qty',sortDeptOpt:'Department',sortDiffOpt:'Change',dirDesc:'↓ High',dirAsc:'↑ Low',dirDescTitle:'Order: highest first (click to reverse)',dirAscTitle:'Order: lowest first (click to reverse)',dim:'Dimension',cmp:'Compare',vsLY:'vs Last Year',vsLM:'vs Last Month',
      search:'Search product or code… separate with /',
-     no:'No',val:'Value (incl. tax)',valProd:'Value',valProd:'Value',share:'Share',cur:'Current period',prev:'Comparison period',diff:'Change',diffp:'Change %',
+     no:'No',val:'Value (incl. tax)',valProd:'Value',share:'Share',cur:'Current period',prev:'Comparison period',diff:'Change',diffp:'Change %',
      qty:'Qty',items:'items',total:'Total',dl:'Download Excel',pv:'Preview Export',pvTitle:'Excel Export Preview',close:'Close',pvTbl:'1. Data Table',pvChart:'2. Chart',pvRecap:'2. Chart & Recap',dlDone:'Downloaded:',
      loading:'Loading data…',checking:'Checking session…',
      noData:'No data for this selection.',loadErr:'Failed to load data',live:'Data from the TOTAL PENJUALAN sheet.',
@@ -863,6 +915,13 @@ function enhanceCustomSelects(root){
     if(sel.value!==nv){
      sel.value=nv;
      btn.querySelector('.csLbl').textContent=opt.text;
+     pop.querySelectorAll('.csOpt').forEach(function(ob){
+      var isOn=ob.dataset.val===nv;
+      ob.classList.toggle('on',isOn);
+      ob.setAttribute('aria-selected',isOn?'true':'false');
+      var sp=ob.querySelector('span');
+      ob.innerHTML='<span>'+E(sp?sp.textContent:'')+'</span>'+(isOn?chk:'');
+     });
      sel.dispatchEvent(new Event('change',{bubbles:true}));
     }
    });
@@ -873,6 +932,15 @@ function enhanceCustomSelects(root){
    var willOpen=pop.hidden;
    csCloseAll(); if(typeof dpClose==='function')dpClose(); if(typeof spClose==='function')spClose(); if(typeof mnClose==='function')mnClose();
    if(willOpen){
+    var cur=sel.options[sel.selectedIndex]||sel.options[0];
+    if(cur) btn.querySelector('.csLbl').textContent=cur.text;
+    pop.querySelectorAll('.csOpt').forEach(function(ob){
+     var isOn=ob.dataset.val===sel.value;
+     ob.classList.toggle('on',isOn);
+     ob.setAttribute('aria-selected',isOn?'true':'false');
+     var sp=ob.querySelector('span');
+     ob.innerHTML='<span>'+E(sp?sp.textContent:'')+'</span>'+(isOn?chk:'');
+    });
     pop.classList.remove('right');
     pop.hidden=false;
     wrap.classList.add('csOpen');
@@ -2155,12 +2223,23 @@ if(DEMO||((!TK||!API)&&isSandboxPreview)){
     var neg = /^-|^−|^\(/.test(s);
     var clean = s.replace(/[^\d.,]/g, '');
     if (!clean) return NaN;
-    if (clean.indexOf(',') >= 0 && clean.indexOf('.') >= 0) {
-      clean = clean.replace(/\./g, '').replace(',', '.');
-    } else if (clean.indexOf('.') >= 0 && /\.\d{3}$/.test(clean)) {
-      clean = clean.replace(/\./g, '');
-    } else if (clean.indexOf(',') >= 0) {
-      clean = clean.replace(',', '.');
+    var lastComma = clean.lastIndexOf(','), lastDot = clean.lastIndexOf('.');
+    if (lastComma >= 0 && lastDot >= 0) {
+      if (lastComma > lastDot) {
+        clean = clean.replace(/\./g, '').replace(',', '.');
+      } else {
+        clean = clean.replace(/,/g, '');
+      }
+    } else if (lastComma >= 0) {
+      if (/^\d{1,3}(,\d{3})+$/.test(clean)) {
+        clean = clean.replace(/,/g, '');
+      } else {
+        clean = clean.replace(/,/g, '.');
+      }
+    } else if (lastDot >= 0) {
+      if (/^\d{1,3}(\.\d{3})+$/.test(clean)) {
+        clean = clean.replace(/\./g, '');
+      }
     }
     var n = parseFloat(clean);
     if (isNaN(n)) return NaN;
@@ -2168,13 +2247,14 @@ if(DEMO||((!TK||!API)&&isSandboxPreview)){
   }
   function fmtRp(n){
     if (!isFinite(n)) return '-';
-    return 'Rp ' + Math.round(n).toLocaleString('id-ID');
+    var en = isEn();
+    return (en ? 'IDR ' : 'Rp ') + Math.round(n).toLocaleString(en ? 'en-US' : 'id-ID');
   }
   function fmtShort(n){
-    var a = Math.abs(n);
-    if (a >= 1e9) return (n/1e9).toFixed(1).replace('.',',') + ' M';
-    if (a >= 1e6) return (n/1e6).toFixed(1).replace('.',',') + ' jt';
-    if (a >= 1e3) return Math.round(n/1e3) + ' rb';
+    var a = Math.abs(n), en = isEn(), sep = en ? '.' : ',';
+    if (a >= 1e9) return (n/1e9).toFixed(1).replace('.', sep) + (en ? 'B' : ' M');
+    if (a >= 1e6) return (n/1e6).toFixed(1).replace('.', sep) + (en ? 'M' : ' jt');
+    if (a >= 1e3) return Math.round(n/1e3) + (en ? 'K' : ' rb');
     return String(Math.round(n));
   }
   function escHtml(s){
@@ -2226,8 +2306,12 @@ if(DEMO||((!TK||!API)&&isSandboxPreview)){
       if (/dept|kat|cat/.test(h) && deptCol < 0) deptCol = ci;
       if (/qty|jml|unit|jumlah/.test(h) && !/%/.test(h) && qtyCol < 0) qtyCol = ci;
       if (/^#|^no\.?$/i.test(h)) nameCol = Math.min(ths.length - 1, ci + 1);
-      if (/%|share|porsi|\+\/-|selisih|diff|delta|growth/.test(h)) return;
-      if (/nilai|value|amount|omset|penjualan|sales|rp|total/.test(h)) valCol = ci;
+      if (/%|share|porsi|\+\/-|selisih|diff|delta|growth|pembanding|prev|lalu|before|previous/.test(h)) return;
+      if (/periode ini|current|sekarang/.test(h) && /nilai|value|amount|omset|rp|sales/.test(h)) {
+        valCol = ci;
+      } else if (valCol < 0 && /nilai|value|amount|omset|penjualan|sales|rp|total/.test(h)) {
+        valCol = ci;
+      }
     });
     if (!ths.length) nameCol = 0;
     else if (ths[0] && !/^#|^no\.?$/i.test(ths[0]) && ths.length <= 4) nameCol = 0;
@@ -2275,16 +2359,84 @@ if(DEMO||((!TK||!API)&&isSandboxPreview)){
     return out;
   }
 
-  function openInspector(item, total){
-    if (!item) return;
-    document.querySelectorAll('#tbl tbody tr.srSelRow').forEach(function(r){ r.classList.remove('srSelRow'); });
-    if (item.tr) item.tr.classList.add('srSelRow');
-
-    var pct = total > 0 ? (item.val / total * 100) : 0;
-    var nett = item.val / 1.11;
-    var avg = item.qty > 0 ? (item.val / item.qty) : 0;
+  var INSP_METRIC = 'val';
+  function getMonthlyForItem(item){
+    var yr = (typeof MON === 'string' && /^\d{4}/.test(MON)) ? MON.slice(0, 4) : String(new Date().getFullYear());
     var en = isEn();
+    var mShort = en ? ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'] : ['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
+    var mLong = en ? ['January','February','March','April','May','June','July','August','September','October','November','December'] : ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+    var buckets = [];
+    for (var i = 0; i < 12; i++) buckets.push({ m: i, mk: yr + '-' + String(i+1).padStart(2,'0'), s: mShort[i], l: mLong[i], val: 0, qty: 0 });
+    var map = {};
+    buckets.forEach(function(b){ map[b.mk] = b; });
 
+    var yp = (typeof LIVE === 'object' && LIVE && Array.isArray(LIVE.yrProd) && LIVE.yrProd.length) ? LIVE.yrProd : null;
+    var hasMatch = false;
+    if (yp) {
+      var artKey = String(item.sub || '').trim().toUpperCase();
+      var titleKey = String(item.title || '').trim().toUpperCase();
+      var isDeptTab = (typeof TAB === 'string' && (TAB === 'dept' || (TAB === 'cmp' && typeof CMP_DIM === 'string' && CMP_DIM === 'dept')));
+      yp.forEach(function(x){
+        var b = map[x.m];
+        if (!b) return;
+        var matched = false;
+        if (isDeptTab) {
+          matched = String(x.dp || '').trim().toUpperCase() === titleKey;
+        } else {
+          var xa = String(x.art || '').trim().toUpperCase();
+          var xi = String(x.it || '').trim().toUpperCase();
+          if (artKey && xa && xa === artKey) matched = true;
+          else if (titleKey && xi && xi === titleKey) matched = true;
+          else if (titleKey && xi && (xi.indexOf(titleKey.slice(0, 18)) >= 0 || titleKey.indexOf(xi.slice(0, 18)) >= 0) && titleKey.length >= 10 && xi.length >= 10) matched = true;
+        }
+        if (matched) {
+          b.val += (Number(x.a) || 0);
+          b.qty += (Number(x.q) || 0);
+          if (b.val > 0 || b.qty > 0) hasMatch = true;
+        }
+      });
+    }
+    return { yr: yr, buckets: buckets, hasMatch: hasMatch };
+  }
+
+  function renderInspectorContent(item, total){
+    var en = isEn();
+    var md = getMonthlyForItem(item);
+    var active = md.buckets.filter(function(b){ return b.val > 0 || b.qty > 0; });
+    var peakVal = 0, peakQty = 0, peakMVal = null, peakMQty = null;
+    var sumVal = 0, sumQty = 0;
+    md.buckets.forEach(function(b){
+      sumVal += b.val; sumQty += b.qty;
+      if (b.val > peakVal) { peakVal = b.val; peakMVal = b; }
+      if (b.qty > peakQty) { peakQty = b.qty; peakMQty = b; }
+    });
+
+    var isQty = (INSP_METRIC === 'qty');
+    var maxM = (isQty ? peakQty : peakVal) || 1;
+    var peakLabel = isQty ? (peakMQty ? peakMQty.s + ' (' + peakMQty.qty.toLocaleString(en ? 'en-US' : 'id-ID') + ')' : '-') : (peakMVal ? peakMVal.s + ' (' + fmtShort(peakMVal.val) + ')' : '-');
+
+    var barsHtml = md.buckets.map(function(b){
+      var v = isQty ? b.qty : b.val;
+      var h = v > 0 ? Math.max(8, Math.round((v / maxM) * 94)) : 2;
+      var isPeak = (v > 0 && v === maxM);
+      var lbl = v > 0 ? (isQty ? String(Math.round(v)) : fmtShort(v)) : '';
+      return '<div class="srMBCol' + (isPeak ? ' peak' : '') + (v <= 0 ? ' zero' : '') + '" title="' + escHtml(b.l + ': ' + fmtRp(b.val) + ' · ' + b.qty + ' pcs') + '">' +
+        '<span class="srMBVal">' + lbl + '</span>' +
+        '<div class="srMBBar" style="height:' + h + 'px"></div>' +
+      '</div>';
+    }).join('');
+    var lblsHtml = md.buckets.map(function(b){ return '<span>' + b.s + '</span>'; }).join('');
+
+    var rowsHtml = active.length ? active.map(function(b){
+      var isPeak = isQty ? (b.qty === peakQty) : (b.val === peakVal);
+      return '<tr class="' + (isPeak ? 'peakRow' : '') + '">' +
+        '<td>' + escHtml(b.l) + '</td>' +
+        '<td class="r">' + b.qty.toLocaleString(en ? 'en-US' : 'id-ID') + '</td>' +
+        '<td class="r">' + fmtRp(b.val) + '</td>' +
+      '</tr>';
+    }).join('') : '';
+
+    insp.setAttribute('aria-label', en ? 'Item Details' : 'Detail Item');
     insp.innerHTML =
       '<div class="srInspHead">' +
         '<div>' +
@@ -2294,22 +2446,49 @@ if(DEMO||((!TK||!API)&&isSandboxPreview)){
         '</div>' +
         '<button type="button" class="srInspClose" id="srInspX">' + (en ? 'Close' : 'Tutup') + '</button>' +
       '</div>' +
-      '<div class="srInspGrid">' +
-        '<div class="srInspBox"><small>' + (en ? 'Include Tax' : 'Include Pajak') + '</small><b>' + fmtRp(item.val) + '</b></div>' +
-        '<div class="srInspBox"><small>Nett (Excl. 11%)</small><b>' + fmtRp(nett) + '</b></div>' +
-        (item.qty > 0 ? '<div class="srInspBox"><small>' + (en ? 'Units Sold' : 'Unit Terjual') + '</small><b>' + item.qty.toLocaleString('id-ID') + ' pcs</b></div>' : '') +
-        (avg > 0 ? '<div class="srInspBox"><small>' + (en ? 'Avg / Unit' : 'Rata-rata / Unit') + '</small><b>' + fmtRp(avg) + '</b></div>' : '') +
-      '</div>' +
-      '<div class="srInspBox">' +
-        '<div style="display:flex;justify-content:space-between;font-size:12px"><b>' + (en ? 'Share of current page' : 'Porsi di halaman ini') + '</b><b style="color:var(--ac)">' + pct.toFixed(1).replace('.',',') + '%</b></div>' +
-        '<div class="srInspBar"><i style="width:' + Math.min(100, Math.max(2, pct)) + '%"></i></div>' +
-      '</div>' +
-      '<div class="srInspNote">' + (en ? 'Tip: Click any row in the table or chart item to inspect tax breakdown and contribution share.' : 'Tip: Klik baris mana saja di tabel atau elemen diagram untuk melihat rincian pajak dan porsi kontribusinya.') + '</div>';
+      (md.hasMatch ?
+        '<div class="srInspGrid">' +
+          '<div class="srInspBox"><small>' + (en ? 'Peak Month' : 'Bulan Tertinggi') + '</small><b style="font-size:14.5px;color:var(--ac)">' + escHtml(peakLabel) + '</b></div>' +
+          '<div class="srInspBox"><small>' + (en ? 'Active Months' : 'Bulan Aktif') + '</small><b style="font-size:14.5px">' + active.length + ' / 12 ' + (en ? 'mo' : 'bln') + '</b></div>' +
+        '</div>' +
+        '<div class="srInspBox">' +
+          '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:4px">' +
+            '<b style="font-size:12px">' + (en ? 'Monthly Trend ' : 'Tren Bulanan ') + md.yr + '</b>' +
+            '<div class="srInspSeg">' +
+              '<button type="button" data-im="val" class="' + (!isQty ? 'on' : '') + '">' + (en ? 'Value' : 'Nilai') + '</button>' +
+              '<button type="button" data-im="qty" class="' + (isQty ? 'on' : '') + '">' + (en ? 'Qty' : 'Jumlah') + '</button>' +
+            '</div>' +
+          '</div>' +
+          '<div class="srMBars">' + barsHtml + '</div>' +
+          '<div class="srMBLbls">' + lblsHtml + '</div>' +
+        '</div>' +
+        '<div class="srInspBox" style="padding:10px 12px">' +
+          '<table class="srMTbl"><thead><tr><th>' + (en ? 'Month' : 'Bulan') + '</th><th class="r">' + (en ? 'Qty' : 'Jumlah') + '</th><th class="r" title="' + (en ? 'Value (incl. tax)' : 'Nilai (termasuk pajak)') + '">' + (en ? 'Value (incl. tax)' : 'Nilai (incl. pajak)') + '</th></tr></thead><tbody>' +
+            rowsHtml +
+            '<tr><td><b>TOTAL</b></td><td class="r"><b>' + sumQty.toLocaleString(en ? 'en-US' : 'id-ID') + '</b></td><td class="r"><b>' + fmtRp(sumVal) + '</b></td></tr>' +
+          '</tbody></table>' +
+        '</div>'
+      :
+        '<div class="srInspNote">' + (en ? 'Monthly breakdown data is not yet available for this item in the current dataset.' : 'Data rincian bulanan belum tersedia untuk item ini pada tampilan saat ini. Pastikan data tahunan sudah dimuat dari spreadsheet.') + '</div>'
+      );
 
-    back.classList.add('open');
-    insp.classList.add('open');
     var xBtn = document.getElementById('srInspX');
     if (xBtn) xBtn.addEventListener('click', closeInsp);
+    insp.querySelectorAll('[data-im]').forEach(function(b){
+      b.addEventListener('click', function(){
+        INSP_METRIC = b.dataset.im;
+        renderInspectorContent(item, total);
+      });
+    });
+  }
+
+  function openInspector(item, total){
+    if (!item) return;
+    document.querySelectorAll('#tbl tbody tr.srSelRow').forEach(function(r){ r.classList.remove('srSelRow'); });
+    if (item.tr) item.tr.classList.add('srSelRow');
+    renderInspectorContent(item, total);
+    back.classList.add('open');
+    insp.classList.add('open');
   }
 
   function buildDonutHtml(top, total, pal){
@@ -2322,7 +2501,7 @@ if(DEMO||((!TK||!API)&&isSandboxPreview)){
       return s;
     }).join('');
     var legend = top.map(function(it, i){
-      var pct = (it.val / total * 100).toFixed(1).replace('.', ',') + '%';
+      var pct = (it.val / total * 100).toFixed(1).replace('.', isEn() ? '.' : ',') + '%';
       return '<div class="srDntItem" data-di="' + i + '">' +
         '<span class="l"><span class="dot" style="background:' + pal[i % pal.length] + '"></span><span class="nm" title="' + escHtml(it.title) + '">' + escHtml(it.title) + '</span></span>' +
         '<span class="pc">' + pct + '</span>' +
@@ -2339,7 +2518,7 @@ if(DEMO||((!TK||!API)&&isSandboxPreview)){
   function buildBarHtml(top, total, pal){
     var maxV = Math.max.apply(null, top.map(function(x){ return x.val; })) || 1;
     return '<div class="srBarList">' + top.map(function(it, i){
-      var pct = (it.val / total * 100).toFixed(1).replace('.', ',') + '%';
+      var pct = (it.val / total * 100).toFixed(1).replace('.', isEn() ? '.' : ',') + '%';
       var w = Math.max(2, (it.val / maxV) * 100).toFixed(1);
       return '<div class="srBarRow" data-di="' + i + '">' +
         '<div class="srBarMeta"><span class="nm" title="' + escHtml(it.title) + '">' + escHtml(it.title) + '</span><span class="vv">' + fmtShort(it.val) + ' · ' + pct + '</span></div>' +
