@@ -171,6 +171,152 @@ td.nm small{color:var(--mu)}
 <style id="loginBoxCss">#gate.lgCard{background:var(--cd);border:1px solid var(--ln);border-radius:16px;padding:16px;margin-top:4px;text-align:left;box-shadow:var(--sh)}#gate.lgCard h3{margin:0 0 6px;font-size:15px;font-weight:700;color:var(--tx)}#gate.lgCard .lgSub{margin:0;font-size:13px;color:var(--mu)}.lgForm{max-width:360px;margin:12px 0 0;display:flex;flex-direction:column;gap:8px}.lgRow{display:flex;gap:8px;align-items:center}.lgRow input{flex:1 1 auto;min-width:0;padding:10px 12px;border-radius:12px;border:1px solid var(--ln);background:var(--cd);color:var(--tx);font:inherit;font-size:14px}.lgRow input::placeholder{color:var(--mu)}.lgRow input:focus{outline:2px solid var(--ac);outline-offset:1px}.lgRow .btn{flex:none;padding:10px 16px;border-radius:10px;font-weight:600;white-space:nowrap}.lgErr{font-size:12.5px;color:var(--pos);margin:0;min-height:16px}</style>
 <style id="customSelCss">.selWrap{position:relative}.selWrap select.csNative{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none;left:0;top:0;padding:0;border:0}.csBtn{display:flex;align-items:center;justify-content:space-between;gap:6px;width:100%;min-width:0;border:0;background:transparent;color:var(--tx);font:inherit;font-size:13.5px;font-weight:500;padding:0 2px 0 0;cursor:pointer;text-align:left;line-height:1.2;height:100%}.csBtn .csLbl{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.csBtn .csChev{flex:none;color:var(--mu);transition:transform .16s ease}.selWrap.csOpen .csBtn .csChev{transform:rotate(180deg)}.selWrap.csOpen{border-color:var(--ac) !important;box-shadow:0 0 0 2px color-mix(in srgb,var(--ac) 16%,transparent)}.csPop{position:absolute;top:calc(100% + 6px);left:0;min-width:100%;width:max-content;max-width:min(280px,calc(100vw - 32px));max-height:280px;overflow-y:auto;background:var(--cd);border:1px solid var(--ln);border-radius:14px;box-shadow:0 12px 32px rgba(20,40,30,.18);padding:6px;z-index:95}.csPop.right{left:auto;right:0}.csPop[hidden]{display:none !important}.csOpt{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;border:0;background:transparent;color:var(--tx);font:inherit;font-size:13.5px;font-weight:500;padding:9px 12px;border-radius:9px;cursor:pointer;text-align:left;white-space:nowrap}.csOpt:hover{background:var(--soft)}.csOpt.on{background:var(--soft);color:var(--ac);font-weight:700}.csOpt svg{flex:none;color:var(--ac)}[data-theme="dark"] .csPop{box-shadow:0 14px 36px rgba(0,0,0,.45)}@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .csPop{box-shadow:0 14px 36px rgba(0,0,0,.45)}}</style>
 <style id="menuFix">.mnPop[hidden]{display:none !important}.mnPop{min-width:0 !important;width:max-content !important}.mnseg{width:auto !important;min-width:0}.mnseg button{padding:5px 12px !important;font-size:12px !important;flex:none !important}</style>
+<style id="srHybridCss">
+/* ===== Sales Report Hybrid: Desktop Left Rail + Switchable Chart + Detail Inspector ===== */
+@media (min-width:900px){
+  .w{max-width:1180px!important}
+  #app:not([hidden]){
+    display:grid!important;
+    grid-template-columns:220px minmax(0,1fr);
+    column-gap:20px;
+    row-gap:12px;
+    align-items:start;
+  }
+  #app>#demoBanner{grid-column:1 / -1}
+  #app>#tabs{
+    grid-column:1;
+    grid-row:2 / span 4;
+    position:sticky;
+    top:16px;
+    flex-direction:column!important;
+    align-items:stretch!important;
+    gap:4px!important;
+    padding:10px!important;
+    border-radius:18px!important;
+    background:var(--cd)!important;
+    border:1px solid var(--ln)!important;
+    margin:0!important;
+    width:100%!important;
+  }
+  #app>#tabs button{
+    text-align:left!important;
+    width:100%!important;
+    justify-content:flex-start!important;
+    padding:10px 13px!important;
+    border-radius:11px!important;
+    font-size:13.5px!important;
+  }
+  #app>.card{grid-column:2;min-width:0}
+  #app>#note{grid-column:2;margin:0}
+  #app>.hr{grid-column:2;margin-top:2px!important}
+}
+
+/* Switchable Chart Card (Donut / Bar / Gradient Line) */
+#srDonutCard{
+  margin:10px 0 14px;
+  padding:14px 16px;
+  border-radius:16px;
+  border:1px solid var(--ln);
+  background:var(--inbg,var(--bg));
+  display:flex;
+  flex-direction:column;
+  gap:12px;
+}
+#srDonutCard[hidden]{display:none!important}
+.srChHead{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.srChTitle{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--mu)}
+.srChSelWrap{position:relative;display:inline-block}
+.srChSelBtn{
+  display:inline-flex;align-items:center;gap:7px;
+  border:1px solid var(--ln);background:var(--cd);color:var(--tx);
+  border-radius:10px;padding:6px 11px;font:inherit;font-size:12px;font-weight:600;
+  cursor:pointer;transition:border-color .15s,background .15s;
+}
+.srChSelBtn:hover{border-color:var(--ac)}
+.srChSelBtn svg{width:13px;height:13px;color:var(--mu);transition:transform .15s}
+.srChSelWrap.open .srChSelBtn svg.chv{transform:rotate(180deg)}
+.srChPop{
+  display:none;position:absolute;top:calc(100% + 5px);right:0;min-width:142px;
+  background:var(--cd);border:1px solid var(--ln);border-radius:12px;padding:4px;
+  box-shadow:0 10px 28px rgba(0,0,0,.18);z-index:120;
+}
+[data-theme="dark"] .srChPop{box-shadow:0 12px 32px rgba(0,0,0,.48)}
+.srChSelWrap.open .srChPop{display:block}
+.srChOpt{
+  width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px;
+  border:0;background:transparent;color:var(--tx);font:inherit;font-size:12px;font-weight:600;
+  padding:8px 10px;border-radius:8px;cursor:pointer;text-align:left;
+}
+.srChOpt:hover{background:var(--soft,rgba(79,93,86,.1))}
+.srChOpt.on{background:var(--soft,rgba(79,93,86,.14));color:var(--ac)}
+
+.srChBody{display:flex;align-items:center;gap:20px;flex-wrap:wrap;width:100%}
+.srDntSvg{width:116px;height:116px;flex:0 0 116px;transform:rotate(-90deg)}
+.srDntWrap{position:relative;width:116px;height:116px;flex:0 0 116px;display:flex;align-items:center;justify-content:center}
+.srDntCenter{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;pointer-events:none;padding:8px}
+.srDntCenter small{font-size:9.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--mu);font-weight:700}
+.srDntCenter b{font-size:13px;font-weight:800;color:var(--tx);line-height:1.15;margin-top:2px}
+.srDntLeg{flex:1 1 220px;min-width:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:7px 14px}
+.srDntItem{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px;padding:5px 8px;border-radius:9px;cursor:pointer;border:1px solid transparent;transition:background .14s,border-color .14s}
+.srDntItem:hover{background:var(--cd);border-color:var(--ln)}
+.srDntItem .l{display:flex;align-items:center;gap:7px;min-width:0;flex:1}
+.srDntItem .dot{width:9px;height:9px;border-radius:99px;flex:0 0 9px}
+.srDntItem .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600;color:var(--tx)}
+.srDntItem .pc{font-weight:700;font-variant-numeric:tabular-nums;color:var(--mu);white-space:nowrap}
+
+/* Bar chart */
+.srBarList{width:100%;display:flex;flex-direction:column;gap:8px}
+.srBarRow{display:flex;flex-direction:column;gap:4px;cursor:pointer;padding:4px 6px;border-radius:9px;transition:background .12s}
+.srBarRow:hover{background:var(--cd)}
+.srBarMeta{display:flex;justify-content:space-between;gap:10px;font-size:12px}
+.srBarMeta .nm{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.srBarMeta .vv{font-variant-numeric:tabular-nums;color:var(--mu);white-space:nowrap;font-weight:700}
+.srBarTrack{height:10px;border-radius:99px;background:var(--ln);overflow:hidden}
+.srBarFill{height:100%;border-radius:99px;transition:width .25s ease}
+
+/* Line chart with gradient fill */
+.srLineWrap{width:100%;display:flex;flex-direction:column;gap:6px}
+.srLineSvg{width:100%;height:150px;display:block;overflow:visible}
+.srLineLabels{display:flex;justify-content:space-between;gap:6px;font-size:10.5px;color:var(--mu);padding:0 4px}
+.srLineLabels span{flex:1;text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer}
+.srLineLabels span:hover{color:var(--tx);font-weight:600}
+
+/* Clickable table rows + Inspector Drawer */
+#tbl tbody tr{cursor:pointer;transition:background .12s}
+#tbl tbody tr:hover{background:var(--soft,rgba(79,93,86,.08))}
+#tbl tbody tr.srSelRow{background:var(--soft,rgba(79,93,86,.13))!important}
+
+#srInspBack{position:fixed;inset:0;background:rgba(0,0,0,.42);z-index:180;opacity:0;pointer-events:none;transition:opacity .18s}
+#srInspBack.open{opacity:1;pointer-events:auto}
+#srInsp{
+  position:fixed;top:0;right:0;bottom:0;width:min(400px,94vw);
+  background:var(--cd);color:var(--tx);border-left:1px solid var(--ln);
+  z-index:190;transform:translateX(102%);transition:transform .22s ease;
+  display:flex;flex-direction:column;padding:20px 18px;gap:14px;overflow-y:auto;
+  box-shadow:-12px 0 36px rgba(0,0,0,.22);
+}
+#srInsp.open{transform:translateX(0)}
+@media (max-width:640px){
+  #srInsp{top:auto;left:0;right:0;bottom:0;width:100%;max-height:78vh;border-left:0;border-top:1px solid var(--ln);border-radius:20px 20px 0 0;transform:translateY(102%)}
+  #srInsp.open{transform:translateY(0)}
+}
+.srInspHead{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;padding-bottom:12px;border-bottom:1px solid var(--ln)}
+.srInspHead h3{font-size:17px;font-weight:800;line-height:1.25;margin:4px 0 0}
+.srInspSub{font-size:12px;color:var(--mu);margin-top:3px}
+.srInspClose{border:1px solid var(--ln);background:var(--bg);color:var(--tx);border-radius:10px;padding:6px 11px;font:inherit;font-size:12px;font-weight:600;cursor:pointer;flex:0 0 auto}
+.srInspGrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.srInspBox{background:var(--inbg,var(--bg));border:1px solid var(--ln);border-radius:13px;padding:12px}
+.srInspBox small{display:block;font-size:10.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--mu);font-weight:700;margin-bottom:4px}
+.srInspBox b{font-size:16px;font-weight:800;font-variant-numeric:tabular-nums}
+.srInspBar{height:8px;border-radius:99px;background:var(--ln);overflow:hidden;margin-top:6px}
+.srInspBar>i{display:block;height:100%;background:var(--ac);border-radius:99px}
+.srInspNote{font-size:11.5px;color:var(--mu);line-height:1.45;padding:10px 12px;border-radius:12px;background:var(--inbg,var(--bg));border:1px solid var(--ln)}
+</style>
+<style id="noTapFlashCss">
+*,*::before,*::after{-webkit-tap-highlight-color:transparent!important}
+button,a,label,input,select,summary,[role="button"],[role="option"],[tabindex]{-webkit-tap-highlight-color:transparent!important;outline:none}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--ac,#4F5D56);outline-offset:2px}
+</style>
 </head>
 <body>
 <div class="w">
@@ -1986,6 +2132,350 @@ if(DEMO||((!TK||!API)&&isSandboxPreview)){
   renderLoginGate(isSess?T('login'):(T('loadErr')+(msg?': '+msg:'')),!isSess);
  });
 }
+</script>
+<script id="srHybridJs">
+(function(){
+  var PALETTE = ['#4F5D56','#C5922E','#2B7CB8','#52A582','#B86B43','#7D8A83'];
+  var PALETTE_DARK = ['#4CC390','#D4AF6A','#5BA4E5','#77B59B','#D98A63','#8E9B94'];
+  var CHART_TYPE = localStorage.getItem('sr_chart_type') || 'donut';
+  if (['donut','bar','line'].indexOf(CHART_TYPE) < 0) CHART_TYPE = 'donut';
+
+  function getPal(){
+    return document.documentElement.getAttribute('data-theme') === 'dark' ? PALETTE_DARK : PALETTE;
+  }
+  function isEn(){ return (localStorage.getItem('si_lang') === 'en'); }
+  function chartLabel(t){
+    if (t === 'bar') return isEn() ? 'Bar' : 'Batang';
+    if (t === 'line') return isEn() ? 'Line' : 'Garis';
+    return isEn() ? 'Donut' : 'Donat';
+  }
+  function parseIdNum(s){
+    s = String(s || '').trim();
+    if (!s) return NaN;
+    var neg = /^-|^−|^\(/.test(s);
+    var clean = s.replace(/[^\d.,]/g, '');
+    if (!clean) return NaN;
+    if (clean.indexOf(',') >= 0 && clean.indexOf('.') >= 0) {
+      clean = clean.replace(/\./g, '').replace(',', '.');
+    } else if (clean.indexOf('.') >= 0 && /\.\d{3}$/.test(clean)) {
+      clean = clean.replace(/\./g, '');
+    } else if (clean.indexOf(',') >= 0) {
+      clean = clean.replace(',', '.');
+    }
+    var n = parseFloat(clean);
+    if (isNaN(n)) return NaN;
+    return neg ? -n : n;
+  }
+  function fmtRp(n){
+    if (!isFinite(n)) return '-';
+    return 'Rp ' + Math.round(n).toLocaleString('id-ID');
+  }
+  function fmtShort(n){
+    var a = Math.abs(n);
+    if (a >= 1e9) return (n/1e9).toFixed(1).replace('.',',') + ' M';
+    if (a >= 1e6) return (n/1e6).toFixed(1).replace('.',',') + ' jt';
+    if (a >= 1e3) return Math.round(n/1e3) + ' rb';
+    return String(Math.round(n));
+  }
+  function escHtml(s){
+    return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  }
+
+  var sumEl = document.getElementById('sum');
+  var tblEl = document.getElementById('tbl');
+  if (!sumEl || !tblEl) return;
+
+  var dnt = document.createElement('div');
+  dnt.id = 'srDonutCard';
+  dnt.hidden = true;
+  sumEl.parentNode.insertBefore(dnt, sumEl.nextSibling);
+
+  var back = document.createElement('div');
+  back.id = 'srInspBack';
+  var insp = document.createElement('aside');
+  insp.id = 'srInsp';
+  insp.setAttribute('aria-label', 'Detail Item');
+  document.body.appendChild(back);
+  document.body.appendChild(insp);
+
+  function closeInsp(){
+    back.classList.remove('open');
+    insp.classList.remove('open');
+    document.querySelectorAll('#tbl tbody tr.srSelRow').forEach(function(r){ r.classList.remove('srSelRow'); });
+  }
+  back.addEventListener('click', closeInsp);
+  document.addEventListener('keydown', function(e){
+    if (e.key === 'Escape') {
+      closeInsp();
+      var sw = dnt.querySelector('.srChSelWrap.open');
+      if (sw) sw.classList.remove('open');
+    }
+  });
+  document.addEventListener('click', function(e){
+    var sw = dnt.querySelector('.srChSelWrap.open');
+    if (sw && (!e.target.closest || !e.target.closest('.srChSelWrap'))) sw.classList.remove('open');
+  });
+
+  function getRowsData(){
+    var tbl = document.getElementById('tbl');
+    if (!tbl) return [];
+    var ths = Array.prototype.map.call(tbl.querySelectorAll('thead th'), function(th){ return th.textContent.trim().toLowerCase(); });
+    // Find best currency value column (never a % or delta column)
+    var valCol = -1, qtyCol = -1, deptCol = -1, nameCol = 1;
+    ths.forEach(function(h, ci){
+      if (/dept|kat|cat/.test(h) && deptCol < 0) deptCol = ci;
+      if (/qty|jml|unit|jumlah/.test(h) && !/%/.test(h) && qtyCol < 0) qtyCol = ci;
+      if (/^#|^no\.?$/i.test(h)) nameCol = Math.min(ths.length - 1, ci + 1);
+      if (/%|share|porsi|\+\/-|selisih|diff|delta|growth/.test(h)) return;
+      if (/nilai|value|amount|omset|penjualan|sales|rp|total/.test(h)) valCol = ci;
+    });
+    if (!ths.length) nameCol = 0;
+    else if (ths[0] && !/^#|^no\.?$/i.test(ths[0]) && ths.length <= 4) nameCol = 0;
+
+    var trs = tbl.querySelectorAll('tbody tr');
+    var out = [];
+    Array.prototype.forEach.call(trs, function(tr, idx){
+      var tds = tr.querySelectorAll('td');
+      if (tds.length < 2) return;
+      var nc = Math.min(nameCol, tds.length - 1);
+      var nameCell = tds[nc];
+      var subEl = nameCell.querySelector ? nameCell.querySelector('.sub,small,span.mu') : null;
+      var subTxt = subEl ? subEl.textContent.trim() : '';
+      var title = nameCell.textContent.trim();
+      if (subTxt && title.endsWith(subTxt)) title = title.slice(0, -subTxt.length).trim();
+      if (!title || /^total$/i.test(title)) return;
+
+      var val = 0, qty = 0, dept = (deptCol >= 0 && tds[deptCol]) ? tds[deptCol].textContent.trim() : '';
+      if (qtyCol >= 0 && tds[qtyCol] && !/%/.test(tds[qtyCol].textContent)) {
+        var qn = parseIdNum(tds[qtyCol].textContent);
+        if (!isNaN(qn)) qty = Math.abs(qn);
+      }
+      if (valCol >= 0 && tds[valCol] && !/%/.test(tds[valCol].textContent)) {
+        var vn = parseIdNum(tds[valCol].textContent);
+        if (!isNaN(vn)) val = Math.abs(vn);
+      }
+      // Fallback: pick largest numeric cell that is NOT a % or index column
+      if (!val) {
+        Array.prototype.forEach.call(tds, function(td, ci){
+          if (ci === nc || ci === deptCol || ci === qtyCol) return;
+          var h = ths[ci] || '';
+          var tx = td.textContent.trim();
+          if (/%|share|porsi|\+\/-|selisih|diff|delta|^#|^no\.?$/.test(h)) return;
+          if (/%/.test(tx)) return;
+          var n = parseIdNum(tx);
+          if (!isNaN(n) && Math.abs(n) > val && (tx.length >= 4 || /Rp/i.test(tx))) {
+            val = Math.abs(n);
+          }
+        });
+      }
+      if (val > 0 || qty > 0) {
+        out.push({ idx: idx, tr: tr, title: title, sub: subTxt, dept: dept, qty: qty, val: val });
+      }
+    });
+    return out;
+  }
+
+  function openInspector(item, total){
+    if (!item) return;
+    document.querySelectorAll('#tbl tbody tr.srSelRow').forEach(function(r){ r.classList.remove('srSelRow'); });
+    if (item.tr) item.tr.classList.add('srSelRow');
+
+    var pct = total > 0 ? (item.val / total * 100) : 0;
+    var nett = item.val / 1.11;
+    var avg = item.qty > 0 ? (item.val / item.qty) : 0;
+    var en = isEn();
+
+    insp.innerHTML =
+      '<div class="srInspHead">' +
+        '<div>' +
+          (item.dept ? '<span style="display:inline-block;font-size:10px;font-weight:700;padding:2px 8px;border-radius:99px;background:var(--soft,rgba(79,93,86,.14));color:var(--tx)">' + escHtml(item.dept) + '</span>' : '') +
+          '<h3>' + escHtml(item.title) + '</h3>' +
+          (item.sub ? '<div class="srInspSub">' + escHtml(item.sub) + '</div>' : '') +
+        '</div>' +
+        '<button type="button" class="srInspClose" id="srInspX">' + (en ? 'Close' : 'Tutup') + '</button>' +
+      '</div>' +
+      '<div class="srInspGrid">' +
+        '<div class="srInspBox"><small>' + (en ? 'Include Tax' : 'Include Pajak') + '</small><b>' + fmtRp(item.val) + '</b></div>' +
+        '<div class="srInspBox"><small>Nett (Excl. 11%)</small><b>' + fmtRp(nett) + '</b></div>' +
+        (item.qty > 0 ? '<div class="srInspBox"><small>' + (en ? 'Units Sold' : 'Unit Terjual') + '</small><b>' + item.qty.toLocaleString('id-ID') + ' pcs</b></div>' : '') +
+        (avg > 0 ? '<div class="srInspBox"><small>' + (en ? 'Avg / Unit' : 'Rata-rata / Unit') + '</small><b>' + fmtRp(avg) + '</b></div>' : '') +
+      '</div>' +
+      '<div class="srInspBox">' +
+        '<div style="display:flex;justify-content:space-between;font-size:12px"><b>' + (en ? 'Share of current page' : 'Porsi di halaman ini') + '</b><b style="color:var(--ac)">' + pct.toFixed(1).replace('.',',') + '%</b></div>' +
+        '<div class="srInspBar"><i style="width:' + Math.min(100, Math.max(2, pct)) + '%"></i></div>' +
+      '</div>' +
+      '<div class="srInspNote">' + (en ? 'Tip: Click any row in the table or chart item to inspect tax breakdown and contribution share.' : 'Tip: Klik baris mana saja di tabel atau elemen diagram untuk melihat rincian pajak dan porsi kontribusinya.') + '</div>';
+
+    back.classList.add('open');
+    insp.classList.add('open');
+    var xBtn = document.getElementById('srInspX');
+    if (xBtn) xBtn.addEventListener('click', closeInsp);
+  }
+
+  function buildDonutHtml(top, total, pal){
+    var r = 42, circ = 2 * Math.PI * r, offset = 0;
+    var circles = top.map(function(it, i){
+      var len = Math.max(0.5, (it.val / total) * circ);
+      var col = pal[i % pal.length];
+      var s = '<circle cx="58" cy="58" r="' + r + '" fill="none" stroke="' + col + '" stroke-width="18" stroke-dasharray="' + len.toFixed(2) + ' ' + (circ - len).toFixed(2) + '" stroke-dashoffset="' + (-offset).toFixed(2) + '"/>';
+      offset += len;
+      return s;
+    }).join('');
+    var legend = top.map(function(it, i){
+      var pct = (it.val / total * 100).toFixed(1).replace('.', ',') + '%';
+      return '<div class="srDntItem" data-di="' + i + '">' +
+        '<span class="l"><span class="dot" style="background:' + pal[i % pal.length] + '"></span><span class="nm" title="' + escHtml(it.title) + '">' + escHtml(it.title) + '</span></span>' +
+        '<span class="pc">' + pct + '</span>' +
+      '</div>';
+    }).join('');
+    return '<div class="srDntWrap">' +
+      '<svg class="srDntSvg" viewBox="0 0 116 116">' +
+        '<circle cx="58" cy="58" r="' + r + '" fill="none" stroke="var(--ln)" stroke-width="18"/>' + circles +
+      '</svg>' +
+      '<div class="srDntCenter"><small>Total</small><b>' + fmtShort(total) + '</b></div>' +
+    '</div><div class="srDntLeg">' + legend + '</div>';
+  }
+
+  function buildBarHtml(top, total, pal){
+    var maxV = Math.max.apply(null, top.map(function(x){ return x.val; })) || 1;
+    return '<div class="srBarList">' + top.map(function(it, i){
+      var pct = (it.val / total * 100).toFixed(1).replace('.', ',') + '%';
+      var w = Math.max(2, (it.val / maxV) * 100).toFixed(1);
+      return '<div class="srBarRow" data-di="' + i + '">' +
+        '<div class="srBarMeta"><span class="nm" title="' + escHtml(it.title) + '">' + escHtml(it.title) + '</span><span class="vv">' + fmtShort(it.val) + ' · ' + pct + '</span></div>' +
+        '<div class="srBarTrack"><div class="srBarFill" style="width:' + w + '%;background:' + pal[i % pal.length] + '"></div></div>' +
+      '</div>';
+    }).join('') + '</div>';
+  }
+
+  function buildLineHtml(top, pal){
+    var accent = pal[0];
+    var W = 560, H = 140, padX = 24, padTop = 22, padBot = 12;
+    var plotW = W - padX * 2, plotH = H - padTop - padBot;
+    var maxV = Math.max.apply(null, top.map(function(x){ return x.val; })) || 1;
+    var n = top.length;
+    var pts = top.map(function(it, i){
+      var x = n === 1 ? W / 2 : padX + (i / (n - 1)) * plotW;
+      var y = padTop + plotH - (it.val / maxV) * plotH;
+      return { x: x, y: y, it: it, i: i };
+    });
+    var lineD = pts.map(function(p, i){ return (i === 0 ? 'M' : 'L') + p.x.toFixed(1) + ',' + p.y.toFixed(1); }).join(' ');
+    var areaD = lineD + ' L' + pts[pts.length - 1].x.toFixed(1) + ',' + (H - padBot) + ' L' + pts[0].x.toFixed(1) + ',' + (H - padBot) + ' Z';
+    var gradId = 'srGrad_' + Math.floor(Math.random() * 10000);
+    var grid = [0, 0.5, 1].map(function(f){
+      var gy = (padTop + plotH * f).toFixed(1);
+      return '<line x1="' + padX + '" y1="' + gy + '" x2="' + (W - padX) + '" y2="' + gy + '" stroke="var(--ln)" stroke-dasharray="3 4" stroke-width="1"/>';
+    }).join('');
+    var dots = pts.map(function(p){
+      return '<g data-di="' + p.i + '" style="cursor:pointer">' +
+        '<circle cx="' + p.x.toFixed(1) + '" cy="' + p.y.toFixed(1) + '" r="5" fill="' + accent + '" stroke="var(--cd)" stroke-width="2"/>' +
+        '<text x="' + p.x.toFixed(1) + '" y="' + (p.y - 10).toFixed(1) + '" text-anchor="middle" font-size="10.5" font-weight="700" fill="var(--tx)">' + fmtShort(p.it.val) + '</text>' +
+      '</g>';
+    }).join('');
+    var labels = top.map(function(it, i){
+      var shortNm = it.title.length > 14 ? it.title.slice(0, 12) + '…' : it.title;
+      return '<span data-di="' + i + '" title="' + escHtml(it.title) + '">' + escHtml(shortNm) + '</span>';
+    }).join('');
+    return '<div class="srLineWrap">' +
+      '<svg class="srLineSvg" viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none">' +
+        '<defs><linearGradient id="' + gradId + '" x1="0" y1="0" x2="0" y2="1">' +
+          '<stop offset="0%" stop-color="' + accent + '" stop-opacity="0.38"/>' +
+          '<stop offset="100%" stop-color="' + accent + '" stop-opacity="0.02"/>' +
+        '</linearGradient></defs>' +
+        grid +
+        '<path d="' + areaD + '" fill="url(#' + gradId + ')"/>' +
+        '<path d="' + lineD + '" fill="none" stroke="' + accent + '" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>' +
+        dots +
+      '</svg>' +
+      '<div class="srLineLabels">' + labels + '</div>' +
+    '</div>';
+  }
+
+  var lastSig = '';
+  function renderChart(force){
+    var items = getRowsData();
+    if (!items.length) {
+      dnt.hidden = true;
+      lastSig = '';
+      return;
+    }
+    var total = items.reduce(function(s, x){ return s + x.val; }, 0);
+    if (total <= 0) { dnt.hidden = true; return; }
+
+    var theme = document.documentElement.getAttribute('data-theme') || '';
+    var lang = isEn() ? 'en' : 'id';
+    var sig = CHART_TYPE + '|' + lang + '|' + theme + '|' + total + '|' + items.slice(0, 6).map(function(x){ return x.title + ':' + x.val; }).join('|');
+    if (!force && sig === lastSig) return;
+    lastSig = sig;
+
+    var pal = getPal();
+    var sorted = items.slice().sort(function(a, b){ return b.val - a.val; });
+    var top = sorted.slice(0, 5);
+    var restVal = sorted.slice(5).reduce(function(s, x){ return s + x.val; }, 0);
+    if (restVal > 0 && CHART_TYPE !== 'line') top.push({ title: isEn() ? 'Others' : 'Lainnya', val: restVal, isOther: true });
+
+    var bodyHtml = CHART_TYPE === 'bar'
+      ? buildBarHtml(top, total, pal)
+      : (CHART_TYPE === 'line' ? buildLineHtml(top, pal) : buildDonutHtml(top, total, pal));
+
+    var chk = '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>';
+    var opts = ['donut','bar','line'].map(function(t){
+      return '<button type="button" class="srChOpt' + (CHART_TYPE === t ? ' on' : '') + '" data-ct="' + t + '"><span>' + chartLabel(t) + '</span>' + (CHART_TYPE === t ? chk : '') + '</button>';
+    }).join('');
+
+    dnt.innerHTML =
+      '<div class="srChHead">' +
+        '<span class="srChTitle">' + (isEn() ? 'Distribution Chart' : 'Diagram Kontribusi') + ' · ' + fmtRp(total) + '</span>' +
+        '<div class="srChSelWrap">' +
+          '<button type="button" class="srChSelBtn" id="srChBtn" aria-haspopup="listbox">' +
+            '<span>' + chartLabel(CHART_TYPE) + '</span>' +
+            '<svg class="chv" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>' +
+          '</button>' +
+          '<div class="srChPop" role="listbox">' + opts + '</div>' +
+        '</div>' +
+      '</div>' +
+      '<div class="srChBody">' + bodyHtml + '</div>';
+    dnt.hidden = false;
+
+    var btn = document.getElementById('srChBtn');
+    var wrap = dnt.querySelector('.srChSelWrap');
+    if (btn && wrap) {
+      btn.addEventListener('click', function(ev){
+        ev.stopPropagation();
+        wrap.classList.toggle('open');
+      });
+    }
+    dnt.querySelectorAll('.srChOpt').forEach(function(b){
+      b.addEventListener('click', function(ev){
+        ev.stopPropagation();
+        CHART_TYPE = b.dataset.ct;
+        localStorage.setItem('sr_chart_type', CHART_TYPE);
+        renderChart(true);
+      });
+    });
+    dnt.querySelectorAll('[data-di]').forEach(function(el){
+      el.addEventListener('click', function(){
+        var it = top[Number(el.dataset.di)];
+        if (it && !it.isOther) openInspector(it, total);
+      });
+    });
+    items.forEach(function(it){
+      if (it.tr && !it.tr.dataset.srInspWired) {
+        it.tr.dataset.srInspWired = '1';
+        it.tr.addEventListener('click', function(){ openInspector(it, total); });
+      }
+    });
+  }
+
+  var tmr = null;
+  function schedule(){
+    if (tmr) return;
+    tmr = setTimeout(function(){ tmr = null; renderChart(false); }, 60);
+  }
+  new MutationObserver(schedule).observe(tblEl, { childList: true, subtree: true });
+  new MutationObserver(schedule).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+  setTimeout(function(){ renderChart(false); }, 250);
+})();
 </script>
 </body>
 </html>
