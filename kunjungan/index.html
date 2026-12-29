@@ -611,6 +611,108 @@ header .eb{font-size:10.5px!important;letter-spacing:.1em!important;font-weight:
   #tHs .row > label:not(:first-child){flex:1 1 calc(50% - 6px)!important;min-width:0!important}
 }
 </style>
+
+<style id="kjFinalPolishCss">
+/* 1. Uniform field surface color + kill Chrome blue autofill */
+html body #app input:not([type="checkbox"]):not([type="radio"]),
+html body #app textarea,
+html body #app select,
+html body #app .kSelBtn,
+html body #scx input:not([type="checkbox"]):not([type="radio"]),
+html body #scx textarea,
+html body #scx select,
+html body #scx .kSelBtn{
+  background-color:var(--cd)!important;
+  color:var(--tx)!important;
+  border:1px solid var(--ln)!important;
+}
+html body #app input:not([type="checkbox"]):not([type="radio"]):focus,
+html body #app textarea:focus,
+html body #scx input:not([type="checkbox"]):not([type="radio"]):focus,
+html body #scx textarea:focus{
+  border-color:var(--ac)!important;
+  background-color:var(--cd)!important;
+}
+html body input:-webkit-autofill,
+html body input:-webkit-autofill:hover,
+html body input:-webkit-autofill:focus,
+html body textarea:-webkit-autofill,
+html body textarea:-webkit-autofill:focus{
+  -webkit-box-shadow:0 0 0 1000px var(--cd) inset!important;
+  box-shadow:0 0 0 1000px var(--cd) inset!important;
+  -webkit-text-fill-color:var(--tx)!important;
+  transition:background-color 9999s ease-in-out 0s!important;
+}
+
+/* 2. Uniform field label casing inside Form & Edit Sheet */
+html body #formMasuk > p.mu,
+html body #formMasuk .row p.mu,
+html body #scx > p.mu,
+html body #scx .row p.mu{
+  font-size:12px!important;
+  font-weight:700!important;
+  text-transform:none!important;
+  letter-spacing:0!important;
+  color:var(--mu)!important;
+  margin-bottom:6px!important;
+}
+
+/* 3. Crisp checkbox size (15px) + guaranteed 9px gap before label text */
+html body .chips{display:flex!important;flex-wrap:wrap!important;gap:10px!important;margin:10px 0 12px!important}
+html body .chips label{
+  display:inline-flex!important;
+  align-items:center!important;
+  gap:0!important;
+  padding:8px 14px 8px 11px!important;
+  border-radius:11px!important;
+  font-size:13px!important;
+  font-weight:600!important;
+  line-height:1.2!important;
+  background-color:var(--cd)!important;
+  border:1px solid var(--ln)!important;
+}
+html body .chips label:has(input:checked){
+  background-color:var(--kj-soft,rgba(79,93,86,.10))!important;
+  border-color:color-mix(in srgb,var(--ac) 52%,var(--ln))!important;
+}
+html body .chips input[type="checkbox"]{
+  flex:0 0 15px!important;
+  width:15px!important;
+  height:15px!important;
+  min-width:15px!important;
+  min-height:15px!important;
+  margin:0 9px 0 0!important;
+  padding:0!important;
+  border-radius:4px!important;
+}
+html body .chips input[type="checkbox"]::after{width:9px!important;height:9px!important}
+
+/* 4. Generous breathing room between Results timeline feed cards */
+html body #listHs .tlRow{margin-bottom:24px!important}
+html body #listHs .tlCard{margin-bottom:0!important}
+html body #listHs .tlMonth{margin:26px 0 14px!important}
+html body #listHs .tlMonth:first-of-type{margin-top:6px!important}
+
+/* 5. Fix #tHs filter row3 on mobile so "All sales reps" is never truncated */
+@media (max-width:640px){
+  html body #tHs .row3{
+    display:grid!important;
+    grid-template-columns:1fr 1fr!important;
+    gap:10px!important;
+    margin-bottom:10px!important;
+  }
+  html body #tHs .row3 > label:first-child{
+    grid-column:1 / -1!important;
+  }
+}
+
+/* 3-card Dashboard KPI grid */
+#tDs .kpi.kpi3{display:grid!important;grid-template-columns:repeat(3,1fr)!important;gap:12px!important}
+@media (max-width:560px){
+  #tDs .kpi.kpi3{grid-template-columns:1fr 1fr!important}
+  #tDs .kpi.kpi3 > .box:nth-child(3){grid-column:1 / -1!important}
+}
+</style>
 </head><body>
 <div class="w">
   <header><div class="hl"><span class="eb">Botani · 2026</span><h1 id="appTitle">Aktivitas Sales</h1></div><div class="hr"><a class="btn" href="../" id="backLink" aria-label="Monitoring">‹<span class="bl" id="lblBack"> Monitoring</span></a><div class="mnWrap"><button class="ib" id="mnBtn" type="button" onclick="mnToggle(event)" aria-label="Menu" aria-haspopup="true" aria-expanded="false"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg></button><div class="mnPop" id="mnPop" role="menu" hidden><div class="mnr"><span class="mni"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg></span><span class="mnl" id="mnLblLang">Bahasa</span><span class="mnseg lang"><button type="button" data-lang="id" class="on">ID</button>
@@ -711,9 +813,10 @@ header .eb{font-size:10.5px!important;letter-spacing:.1em!important;font-weight:
         <select id="dp" aria-label="Perumahan"></select>
       </div>
       <div class="row"><input id="dq" placeholder="Cari perumahan, alamat, kota, kecamatan, SPO, customer… pisah dengan /" style="flex:1 1 220px"></div>
-      <div class="kpi">
+      <div class="kpi kpi3">
         <div class="box"><div class="val" id="dKpiAddr">0</div><div class="lbl" id="lblKpiAddr">Total Alamat</div></div>
         <div class="box"><div class="val" id="dKpiEst">0</div><div class="lbl" id="lblKpiEst">Perumahan Terdata</div></div>
+        <div class="box"><div class="val" id="dKpiNonEst">0</div><div class="lbl" id="lblKpiNonEst">Non Perumahan</div></div>
       </div>
       <div class="sec" style="margin-top:8px">
         <h3 id="hTopEst">Perumahan dengan Alamat Terbanyak</h3>
@@ -786,7 +889,7 @@ var I18N={
     docTitle:'Aktivitas Sales · SCANDIA BOTANI', appTitle:'Aktivitas Sales', back:'Monitoring',
     gateTitle:'Masuk Aktivitas Sales', gateTxt:'Masukkan password Admin untuk membuka halaman ini.', gateBtn:'Masuk', pwPh:'Password Admin', pwEmpty:'Masukkan password terlebih dahulu.', pwBusy:'Memeriksa…',
     nav:{ds:'Dashboard',db:'Database',kj:'Kunjungan',hs:'Hasil',mp:'Peta'},
-    roleAdmin:'Admin', roleSales:'Sales',
+    roleAdmin:'Admin', roleSales:'Sales', subTag:'Activities outside the store', pickCity:'Select city', pickKec:'Select district', subTag:'Aktivitas di luar toko', pickCity:'Pilih kota', pickKec:'Pilih kecamatan',
     allCity:'Semua kota', allKec:'Semua kecamatan', allPer:'Semua perumahan', allSales:'Semua sales',
     nonPrm:'Non Perumahan',
     kpiAddr:'Total Alamat', kpiEst:'Perumahan Terdata', topEst:'Perumahan dengan Alamat Terbanyak',
@@ -803,10 +906,10 @@ var I18N={
     noHs:'Belum ada riwayat kunjungan yang sesuai.',
     editBtn:'Edit', delBtn:'Hapus', delConfirm:'Hapus kunjungan ini beserta fotonya?', delOk:'Kunjungan dihapus.',
     editTitle:'Edit Kunjungan', updateBtn:'Simpan Perubahan', photoDelConfirm:'Hapus foto ini?', photoDelOk:'Foto dihapus.',
-    formTitle:'Masukan Alamat', saveVisit:'Simpan Kunjungan', close:'Tutup',
+    formTitle:'Catat Kunjungan', saveVisit:'Simpan Kunjungan', close:'Tutup',
     cityLbl:'Kota (wajib dipilih)', kecLbl:'Kecamatan (wajib dipilih)', perLbl:'Nama Perumahan (cukup ketik)', perPh:'Ketik nama perumahan…',
     addrLbl:'Alamat (wajib)', addrPh:'Wajib diisi, contoh: Jl. Melati No. 5',
-    sekLbl:'Keterangan', sekPh:'Contoh: Sector 1 / Block A / Cluster Melati / Marketing Gallery', mapsLbl:'Maps', lihatMaps:'Lihat Maps',
+    sekLbl:'Keterangan', sekPh:'Contoh: Sektor 1 / Blok A / Cluster Melati / Marketing Gallery', mapsLbl:'Maps', lihatMaps:'Lihat Maps',
     tglLbl:'Tanggal Kunjungan', salesLbl:'Sales yang Bertugas (boleh lebih dari satu)',
     hasilLbl:'Hasil Kunjungan (boleh pilih lebih dari satu)', lainnyaPh:'Tuliskan hasil kunjungan lainnya…',
     catLbl:'Catatan', fotoTitle:'Foto Kunjungan', fotoNote:'Maksimal 10 foto dalam satu kali upload.',
@@ -841,7 +944,7 @@ var I18N={
     noHs:'No matching visit records found.',
     editBtn:'Edit', delBtn:'Delete', delConfirm:'Delete this visit and its photos?', delOk:'Visit deleted.',
     editTitle:'Edit Visit', updateBtn:'Save Changes', photoDelConfirm:'Delete this photo?', photoDelOk:'Photo deleted.',
-    formTitle:'Input Address', saveVisit:'Save Visit', close:'Close',
+    formTitle:'Log Visit', saveVisit:'Save Visit', close:'Close',
     cityLbl:'City (required)', kecLbl:'District (required)', perLbl:'Housing Estate (type freely)', perPh:'Type housing estate name…',
     addrLbl:'Street / Unit Address (required)', addrPh:'Required, e.g. Jl. Melati No. 5',
     sekLbl:'Description', sekPh:'e.g. Sector 1 / Block A / Cluster Melati / Marketing Gallery', mapsLbl:'Maps', lihatMaps:'View on Maps',
@@ -1151,7 +1254,7 @@ function applyLang(){ if(typeof themeLabels==='function') themeLabels(LANG);
   $('#hsDari').placeholder=T().pilihTgl; $('#hsSampai').placeholder=T().pilihTgl;
   $('#lblKpiAddr').textContent=T().kpiAddr; $('#lblKpiEst').textContent=T().kpiEst; $('#hTopEst').textContent=T().topEst;
   if(DATA){
-    $('#who').textContent=DATA.u+' · '+(DATA.admin?T().roleAdmin:T().roleSales);
+    $('#who').textContent=T().subTag;
     buildDashFilters(); buildFilters(); buildHsFilters();
     renderDash(); renderDb(); formMasuk();
   }
@@ -1196,7 +1299,7 @@ function load(){
     DATA.alamat.forEach(function(a){ a.perumahan=normPrm(a.perumahan); });
     $('#rebuild').hidden=!d.admin; $('#backup').hidden=!d.admin;
     rpc('kunjunganDetailSemua',[]).then(function(m){ DATA.detail=m; renderDb(); }).catch(function(){ DATA.detail={}; renderDb(); });
-    $('#who').textContent=d.u+' · '+(d.admin?T().roleAdmin:T().roleSales);
+    $('#who').textContent=T().subTag;
     buildDashFilters(); buildFilters(); buildHsFilters();
     renderDash(); renderDb(); formMasuk();
     if(TAB==='hs') loadHasil();
@@ -1292,15 +1395,25 @@ function renderDash(){
     if(k&&a.kota!==k) return false;
     if(c&&a.kecamatan!==c) return false;
     if(p&&a.perumahan!==p) return false;
-    return cocok(a.perumahan+' '+a.alamat+' '+(a.sektor||'')+' '+a.kecamatan+' '+a.kota,q);
+    return cocok(a.perumahan+' '+a.alamat+' '+(a.sektor||'')+' '+a.kecamatan+' '+a.kota+' '+(a.spoNo||'')+' '+(a.cust||'')+' '+(a.telp||''),q);
   });
-  var map={};
-  filtered.forEach(function(a){ map[a.perumahan]=(map[a.perumahan]||0)+1; });
+  var map={}, nonPrmCount=0;
+  filtered.forEach(function(a){
+    var nm=String(a.perumahan||'').trim();
+    if(!nm||nm===NON_PRM||/^(non[\s\-]*perumahan|non[\s\-]*housing)/i.test(nm)){
+      nonPrmCount++;
+    } else {
+      map[nm]=(map[nm]||0)+1;
+    }
+  });
   var ranked=Object.keys(map).map(function(nm){return {name:nm,count:map[nm]}});
   ranked.sort(function(a,b){return (b.count-a.count)||(a.name<b.name?-1:(a.name>b.name?1:0))});
-  $('#dKpiAddr').textContent=filtered.length;
-  $('#dKpiEst').textContent=ranked.length;
-  $('#dSum').textContent=T().dashSum(ranked.length,filtered.length);
+  var estAddrTotal=filtered.length-nonPrmCount;
+  $('#dKpiAddr').textContent=filtered.length.toLocaleString(LANG==='en'?'en-US':'id-ID');
+  $('#dKpiEst').textContent=ranked.length.toLocaleString(LANG==='en'?'en-US':'id-ID');
+  var nonEl=document.getElementById('dKpiNonEst');
+  if(nonEl) nonEl.textContent=nonPrmCount.toLocaleString(LANG==='en'?'en-US':'id-ID');
+  $('#dSum').textContent=T().dashSum(ranked.length,estAddrTotal);
   if(!ranked.length){ $('#dChart').innerHTML='<p class="mu">'+E(T().noDash)+'</p>'; return; }
   var top=ranked.slice(0,15), max=top[0].count||1;
   $('#dChart').innerHTML=top.map(function(item){
@@ -1435,8 +1548,8 @@ function formHtml(P,a,edit){
   var kecList=uniq((DATA.alamat||[]).filter(function(x){return !kota||x.kota===kota}).map(function(x){return x.kecamatan}));
   var kec=(a.kecamatan&&kecList.indexOf(a.kecamatan)>=0)?a.kecamatan:'';
   var html=''
-    +'<div class="row"><div style="flex:1 1 160px"><p class="mu" style="margin:0 0 4px">'+E(T().cityLbl)+'</p><select id="'+P+'Ko"><option value="">'+E(T().allCity)+'</option>'+cities.map(function(c){return '<option value="'+E(c)+'"'+(c===kota?' selected':'')+'>'+E(c)+'</option>'}).join('')+'</select></div>'
-    +'<div style="flex:1 1 160px"><p class="mu" style="margin:0 0 4px">'+E(T().kecLbl)+'</p><select id="'+P+'Kc"><option value="">'+E(T().allKec)+'</option>'+kecList.map(function(k){return '<option value="'+E(k)+'"'+(k===kec?' selected':'')+'>'+E(k)+'</option>'}).join('')+'</select></div></div>'
+    +'<div class="row"><div style="flex:1 1 160px"><p class="mu" style="margin:0 0 4px">'+E(T().cityLbl)+'</p><select id="'+P+'Ko"><option value="">'+E(T().pickCity)+'</option>'+cities.map(function(c){return '<option value="'+E(c)+'"'+(c===kota?' selected':'')+'>'+E(c)+'</option>'}).join('')+'</select></div>'
+    +'<div style="flex:1 1 160px"><p class="mu" style="margin:0 0 4px">'+E(T().kecLbl)+'</p><select id="'+P+'Kc"><option value="">'+E(T().pickKec)+'</option>'+kecList.map(function(k){return '<option value="'+E(k)+'"'+(k===kec?' selected':'')+'>'+E(k)+'</option>'}).join('')+'</select></div></div>'
     +'<div class="row"><div style="flex:1 1 100%"><p class="mu" style="margin:0 0 4px">'+E(T().perLbl)+'</p><div class="cbx"><input id="'+P+'Pr" autocomplete="off" placeholder="'+E(T().perPh)+'" value="'+E(a.perumahan&&a.perumahan!==NON_PRM?a.perumahan:'')+'" oninput="prSugRender(\''+P+'\');prCek(\''+P+'\')" onfocus="prSugRender(\''+P+'\')" onblur="prSugHide(\''+P+'\')"><span class="cbxArr" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></span><div class="cbxList" id="'+P+'PrSug" hidden></div></div><p class="mu" id="'+P+'PrHint" style="margin:4px 0 0;font-size:12px;color:#B45309" hidden></p></div></div>'
     +'<div class="row"><div style="flex:1 1 100%"><p class="mu" style="margin:0 0 4px">'+E(T().addrLbl)+'</p><div style="display:flex;gap:8px"><input id="'+P+'Al" style="flex:1;min-width:0" placeholder="'+E(T().addrPh)+'" value="'+E(a.alamat||'')+'"><a class="ib" data-maps-from="'+P+'" href="'+E(mapsUrl(['',''].filter(Boolean)))+'" target="_blank" rel="noopener" title="'+E(T().mapsLbl)+'" aria-label="'+E(T().mapsLbl)+'" style="height:40px;display:inline-flex;align-items:center;gap:4px;text-decoration:none;padding:0 10px;white-space:nowrap">'+PIN+'<span>'+E(T().mapsLbl)+'</span></a></div></div></div>'
     +'<p class="mu" style="margin-top:8px">'+E(T().sekLbl)+'</p><input id="'+P+'Sk" placeholder="'+E(T().sekPh)+'" value="'+E(a.sektor||'')+'">'
