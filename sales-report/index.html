@@ -2243,7 +2243,9 @@ if(DEMO||((!TK||!API)&&isSandboxPreview)){
   var PALETTE = ['#4F5D56','#C5922E','#2B7CB8','#52A582','#B86B43','#7D8A83'];
   var PALETTE_DARK = ['#4CC390','#D4AF6A','#5BA4E5','#77B59B','#D98A63','#8E9B94'];
   var CHART_TYPE = localStorage.getItem('sr_chart_type') || 'donut';
-  if (['donut','bar','line'].indexOf(CHART_TYPE) < 0) CHART_TYPE = 'donut';
+  if (['donut','bar'].indexOf(CHART_TYPE) < 0) CHART_TYPE = 'donut';
+  var INSP_CHART = localStorage.getItem('sr_insp_chart') || 'bar';
+  if (['bar','line'].indexOf(INSP_CHART) < 0) INSP_CHART = 'bar';
 
   function getPal(){
     return document.documentElement.getAttribute('data-theme') === 'dark' ? PALETTE_DARK : PALETTE;
@@ -2408,6 +2410,10 @@ if(DEMO||((!TK||!API)&&isSandboxPreview)){
     buckets.forEach(function(b){ map[b.mk] = b; });
 
     var yp = (typeof LIVE === 'object' && LIVE && Array.isArray(LIVE.yrProd) && LIVE.yrProd.length) ? LIVE.yrProd : null;
+    if (!yp && typeof cacheGetStale === 'function' && typeof MON === 'string') {
+      var pc = cacheGetStale('prod|' + MON + '|') || cacheGetStale('prod|' + yr + '-ALL|');
+      if (pc && pc.data && Array.isArray(pc.data.yrProd) && pc.data.yrProd.length) yp = pc.data.yrProd;
+    }
     var hasMatch = false;
     if (yp) {
       var artKey = String(item.sub || '').trim().toUpperCase();
@@ -2454,6 +2460,7 @@ if(DEMO||((!TK||!API)&&isSandboxPreview)){
     var maxM = (isQty ? peakQty : peakVal) || 1;
     var peakLabel = isQty ? (peakMQty ? peakMQty.s + ' (' + peakMQty.qty.toLocaleString(en ? 'en-US' : 'id-ID') + ')' : '-') : (peakMVal ? peakMVal.s + ' (' + fmtShort(peakMVal.val) + ')' : '-');
 
+    var isLine = (INSP_CHART === 'line');
     var barsHtml = md.buckets.map(function(b){
       var v = isQty ? b.qty : b.val;
       var h = v > 0 ? Math.max(8, Math.round((v / maxM) * 94)) : 2;
@@ -2465,6 +2472,43 @@ if(DEMO||((!TK||!API)&&isSandboxPreview)){
       '</div>';
     }).join('');
     var lblsHtml = md.buckets.map(function(b){ return '<span>' + b.s + '</span>'; }).join('');
+
+    function buildMonthlyLine(){
+      var W = 360, H = 132, padX = 14, padTop = 22, padBot = 10;
+      var cw = W - padX * 2, ch = H - padTop - padBot;
+      var accent = (document.documentElement.getAttribute('data-theme') === 'dark') ? '#4CC390' : '#4F5D56';
+      var pts = md.buckets.map(function(b, i){
+        var v = isQty ? b.qty : b.val;
+        var x = padX + (cw * i / 11);
+        var y = padTop + ch - (v > 0 ? (v / maxM) * ch : 0);
+        return { x: x, y: y, v: v, b: b, peak: (v > 0 && v === maxM) };
+      });
+      var dLine = pts.map(function(pt, i){ return (i === 0 ? 'M' : 'L') + pt.x.toFixed(1) + ',' + pt.y.toFixed(1); }).join(' ');
+      var dArea = dLine + ' L' + pts[pts.length - 1].x.toFixed(1) + ',' + (H - padBot) + ' L' + pts[0].x.toFixed(1) + ',' + (H - padBot) + ' Z';
+      var grid = [0, 0.5, 1].map(function(f){
+        var gy = (padTop + ch * f).toFixed(1);
+        return '<line x1="' + padX + '" y1="' + gy + '" x2="' + (W - padX) + '" y2="' + gy + '" stroke="var(--ln)" stroke-dasharray="3 4" stroke-width="1"/>';
+      }).join('');
+      var dots = pts.map(function(pt){
+        if (pt.v <= 0) return '<circle cx="' + pt.x.toFixed(1) + '" cy="' + pt.y.toFixed(1) + '" r="2.1" fill="var(--ln)"/>';
+        var txt = isQty ? String(Math.round(pt.v)) : fmtShort(pt.v);
+        var ly = Math.max(10, pt.y - 8);
+        return '<g><title>' + escHtml(pt.b.l + ': ' + fmtRp(pt.b.val) + ' · ' + pt.b.qty + ' pcs') + '</title>' +
+          '<circle cx="' + pt.x.toFixed(1) + '" cy="' + pt.y.toFixed(1) + '" r="' + (pt.peak ? '4.6' : '3.3') + '" fill="' + accent + '" stroke="var(--cd)" stroke-width="1.6"/>' +
+          '<text x="' + pt.x.toFixed(1) + '" y="' + ly.toFixed(1) + '" text-anchor="middle" font-size="8.2" font-weight="' + (pt.peak ? '800' : '700') + '" fill="' + (pt.peak ? accent : 'var(--tx)') + '">' + escHtml(txt) + '</text></g>';
+      }).join('');
+      return '<div style="width:100%;height:132px;padding-top:4px"><svg viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none" style="width:100%;height:100%;display:block;overflow:visible">' +
+        '<defs><linearGradient id="srMLineGrad" x1="0" y1="0" x2="0" y2="1">' +
+          '<stop offset="0%" stop-color="' + accent + '" stop-opacity="0.34"/>' +
+          '<stop offset="100%" stop-color="' + accent + '" stop-opacity="0.02"/>' +
+        '</linearGradient></defs>' +
+        grid +
+        '<path d="' + dArea + '" fill="url(#srMLineGrad)"/>' +
+        '<path d="' + dLine + '" fill="none" stroke="' + accent + '" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>' +
+        dots +
+      '</svg></div>';
+    }
+    var chartVisHtml = isLine ? buildMonthlyLine() : ('<div class="srMBars">' + barsHtml + '</div>');
 
     var rowsHtml = active.length ? active.map(function(b){
       var isPeak = isQty ? (b.qty === peakQty) : (b.val === peakVal);
@@ -2491,14 +2535,20 @@ if(DEMO||((!TK||!API)&&isSandboxPreview)){
           '<div class="srInspBox"><small>' + (en ? 'Active Months' : 'Bulan Aktif') + '</small><b style="font-size:14.5px">' + active.length + ' / 12 ' + (en ? 'mo' : 'bln') + '</b></div>' +
         '</div>' +
         '<div class="srInspBox">' +
-          '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:4px">' +
+          '<div style="display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;margin-bottom:6px">' +
             '<b style="font-size:12px">' + (en ? 'Monthly Trend ' : 'Tren Bulanan ') + md.yr + '</b>' +
-            '<div class="srInspSeg">' +
-              '<button type="button" data-im="val" class="' + (!isQty ? 'on' : '') + '">' + (en ? 'Value' : 'Nilai') + '</button>' +
-              '<button type="button" data-im="qty" class="' + (isQty ? 'on' : '') + '">' + (en ? 'Qty' : 'Jumlah') + '</button>' +
+            '<div style="display:flex;gap:6px;align-items:center">' +
+              '<div class="srInspSeg">' +
+                '<button type="button" data-icm="bar" class="' + (!isLine ? 'on' : '') + '">' + (en ? 'Bar' : 'Batang') + '</button>' +
+                '<button type="button" data-icm="line" class="' + (isLine ? 'on' : '') + '">' + (en ? 'Line' : 'Garis') + '</button>' +
+              '</div>' +
+              '<div class="srInspSeg">' +
+                '<button type="button" data-im="val" class="' + (!isQty ? 'on' : '') + '">' + (en ? 'Value' : 'Nilai') + '</button>' +
+                '<button type="button" data-im="qty" class="' + (isQty ? 'on' : '') + '">' + (en ? 'Qty' : 'Jumlah') + '</button>' +
+              '</div>' +
             '</div>' +
           '</div>' +
-          '<div class="srMBars">' + barsHtml + '</div>' +
+          chartVisHtml +
           '<div class="srMBLbls">' + lblsHtml + '</div>' +
         '</div>' +
         '<div class="srInspBox" style="padding:10px 12px">' +
@@ -2508,7 +2558,9 @@ if(DEMO||((!TK||!API)&&isSandboxPreview)){
           '</tbody></table>' +
         '</div>'
       :
-        '<div class="srInspNote">' + (en ? 'Monthly breakdown data is not yet available for this item in the current dataset.' : 'Data rincian bulanan belum tersedia untuk item ini pada tampilan saat ini. Pastikan data tahunan sudah dimuat dari spreadsheet.') + '</div>'
+        '<div class="srInspNote">' + (en ? 'Monthly breakdown data is not loaded yet for this department. Open the Product tab once to load yearly data.' : 'Data rincian bulanan belum dimuat untuk departemen ini. Buka tab Produk sekali untuk memuat data tahunan.') +
+        ((typeof TAB === 'string' && TAB === 'dept') ? '<div style="margin-top:10px"><button type="button" id="srInspGoDept" data-dept="' + escHtml(item.title) + '" style="border:0;background:var(--ac);color:#fff;padding:7px 12px;border-radius:9px;font:inherit;font-size:12px;font-weight:700;cursor:pointer">' + (en ? 'View products in ' : 'Lihat produk ') + escHtml(item.title) + '</button></div>' : '') +
+        '</div>'
       );
 
     var xBtn = document.getElementById('srInspX');
@@ -2519,6 +2571,22 @@ if(DEMO||((!TK||!API)&&isSandboxPreview)){
         renderInspectorContent(item, total);
       });
     });
+    insp.querySelectorAll('[data-icm]').forEach(function(b){
+      b.addEventListener('click', function(){
+        INSP_CHART = b.dataset.icm;
+        try { localStorage.setItem('sr_insp_chart', INSP_CHART); } catch(e){}
+        renderInspectorContent(item, total);
+      });
+    });
+    var viewDeptBtn = document.getElementById('srInspGoDept');
+    if (viewDeptBtn) {
+      viewDeptBtn.addEventListener('click', function(){
+        var dn = viewDeptBtn.dataset.dept;
+        closeInsp();
+        var row = document.querySelector('#tbl tr.deptRow[data-dept="' + dn.replace(/"/g,'\"') + '"]');
+        if (row) row.click();
+      });
+    }
   }
 
   function openInspector(item, total){
@@ -2634,10 +2702,10 @@ if(DEMO||((!TK||!API)&&isSandboxPreview)){
 
     var bodyHtml = CHART_TYPE === 'bar'
       ? buildBarHtml(top, total, pal)
-      : (CHART_TYPE === 'line' ? buildLineHtml(top, pal) : buildDonutHtml(top, total, pal));
+      : buildDonutHtml(top, total, pal);
 
     var chk = '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>';
-    var opts = ['donut','bar','line'].map(function(t){
+    var opts = ['donut','bar'].map(function(t){
       return '<button type="button" class="srChOpt' + (CHART_TYPE === t ? ' on' : '') + '" data-ct="' + t + '"><span>' + chartLabel(t) + '</span>' + (CHART_TYPE === t ? chk : '') + '</button>';
     }).join('');
 
@@ -2678,7 +2746,7 @@ if(DEMO||((!TK||!API)&&isSandboxPreview)){
       });
     });
     items.forEach(function(it){
-      if (it.tr && !it.tr.dataset.srInspWired) {
+      if (it.tr && !it.tr.dataset.srInspWired && !it.tr.classList.contains('deptRow')) {
         it.tr.dataset.srInspWired = '1';
         it.tr.addEventListener('click', function(){ openInspector(it, total); });
       }
