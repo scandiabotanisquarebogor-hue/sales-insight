@@ -520,7 +520,7 @@ header .eb{font-size:10.5px!important;letter-spacing:.1em!important;font-weight:
 #formMasuk .chips label, #scx .chips label{
   border-radius:11px!important;
   padding:9px 14px 9px 12px!important;
-  gap:12px!important;
+  gap:0!important;
   font-size:12.5px!important;
   font-weight:600!important;
   transition:background .12s ease,border-color .12s ease!important;
@@ -681,7 +681,7 @@ html body .chips input[type="checkbox"]{
   height:15px!important;
   min-width:15px!important;
   min-height:15px!important;
-  margin:0 9px 0 0!important;
+  margin:0 7px 0 0!important;
   padding:0!important;
   border-radius:4px!important;
 }
@@ -814,9 +814,9 @@ html body #listHs .tlMonth:first-of-type{margin-top:6px!important}
       </div>
       <div class="row"><input id="dq" placeholder="Cari perumahan, alamat, kota, kecamatan, SPO, customer… pisah dengan /" style="flex:1 1 220px"></div>
       <div class="kpi kpi3">
-        <div class="box"><div class="val" id="dKpiAddr">0</div><div class="lbl" id="lblKpiAddr">Total Alamat</div></div>
-        <div class="box"><div class="val" id="dKpiEst">0</div><div class="lbl" id="lblKpiEst">Perumahan Terdata</div></div>
         <div class="box"><div class="val" id="dKpiNonEst">0</div><div class="lbl" id="lblKpiNonEst">Non Perumahan</div></div>
+        <div class="box"><div class="val" id="dKpiEst">0</div><div class="lbl" id="lblKpiEst">Perumahan Terdata</div></div>
+        <div class="box"><div class="val" id="dKpiAddr">0</div><div class="lbl" id="lblKpiAddr">Total Alamat</div></div>
       </div>
       <div class="sec" style="margin-top:8px">
         <h3 id="hTopEst">Perumahan dengan Alamat Terbanyak</h3>
@@ -889,7 +889,7 @@ var I18N={
     docTitle:'Aktivitas Sales · SCANDIA BOTANI', appTitle:'Aktivitas Sales', back:'Monitoring',
     gateTitle:'Masuk Aktivitas Sales', gateTxt:'Masukkan password Admin untuk membuka halaman ini.', gateBtn:'Masuk', pwPh:'Password Admin', pwEmpty:'Masukkan password terlebih dahulu.', pwBusy:'Memeriksa…',
     nav:{ds:'Dashboard',db:'Database',kj:'Kunjungan',hs:'Hasil',mp:'Peta'},
-    roleAdmin:'Admin', roleSales:'Sales', subTag:'Activities outside the store', pickCity:'Select city', pickKec:'Select district', subTag:'Aktivitas di luar toko', pickCity:'Pilih kota', pickKec:'Pilih kecamatan',
+    roleAdmin:'Admin', roleSales:'Sales', subTag:'Aktivitas di luar toko', pickCity:'Pilih kota', pickKec:'Pilih kecamatan',
     allCity:'Semua kota', allKec:'Semua kecamatan', allPer:'Semua perumahan', allSales:'Semua sales',
     nonPrm:'Non Perumahan',
     kpiAddr:'Total Alamat', kpiEst:'Perumahan Terdata', topEst:'Perumahan dengan Alamat Terbanyak',
@@ -927,7 +927,7 @@ var I18N={
     docTitle:'Sales Activity · SCANDIA BOTANI', appTitle:'Sales Activity', back:'Monitoring',
     gateTitle:'Sign in to Sales Activity', gateTxt:'Enter the Admin password to open this page.', gateBtn:'Sign in', pwPh:'Admin password', pwEmpty:'Please enter the password first.', pwBusy:'Checking…',
     nav:{ds:'Dashboard',db:'Database',kj:'Visits',hs:'Results',mp:'Map'},
-    roleAdmin:'Admin', roleSales:'Sales',
+    roleAdmin:'Admin', roleSales:'Sales', subTag:'Activities outside the store', pickCity:'Select city', pickKec:'Select district',
     allCity:'All cities', allKec:'All districts', allPer:'All housing estates', allSales:'All sales reps',
     nonPrm:'Non-Housing Estate',
     kpiAddr:'Total Addresses', kpiEst:'Housing Estates', topEst:'Top Housing Estates by Address Count',
@@ -1413,6 +1413,10 @@ function renderDash(){
   $('#dKpiEst').textContent=ranked.length.toLocaleString(LANG==='en'?'en-US':'id-ID');
   var nonEl=document.getElementById('dKpiNonEst');
   if(nonEl) nonEl.textContent=nonPrmCount.toLocaleString(LANG==='en'?'en-US':'id-ID');
+  var nonLbl=document.getElementById('lblKpiNonEst');
+  if(nonLbl) nonLbl.textContent=T().nonPrm;
+  var whoEl=document.getElementById('who');
+  if(whoEl) whoEl.textContent=T().subTag;
   $('#dSum').textContent=T().dashSum(ranked.length,estAddrTotal);
   if(!ranked.length){ $('#dChart').innerHTML='<p class="mu">'+E(T().noDash)+'</p>'; return; }
   var top=ranked.slice(0,15), max=top[0].count||1;
