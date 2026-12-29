@@ -336,7 +336,264 @@ input[type="date"][data-ic="cal"]::-webkit-calendar-picker-indicator{opacity:0;c
 <style id="noTapFlashCss">
 *,*::before,*::after{-webkit-tap-highlight-color:transparent!important}
 button,a,label,input,select,summary,[role="button"],[role="option"],[tabindex]{-webkit-tap-highlight-color:transparent!important;outline:none}
-button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--ac,#4F5D56);outline-offset:2px}
+input:focus,input:focus-visible,textarea:focus,textarea:focus-visible{outline:none!important}
+button:focus-visible,a:focus-visible{outline:2px solid var(--ac,#4F5D56);outline-offset:2px}
+</style>
+
+<style id="kjStruktur2AllCss">
+/* === SCANDIA BOTANI · Kunjungan Cohesive Struktur 2 (ALL TABS) === */
+:root{
+  --kj-rad: 16px;
+  --kj-rad-sm: 11px;
+  --kj-sh: 0 2px 10px rgba(20,24,22,.04);
+  --kj-sh-hi: 0 6px 20px rgba(20,24,22,.08);
+  --kj-soft: rgba(79,93,86,.10);
+}
+[data-theme="dark"]{
+  --kj-sh: 0 2px 12px rgba(0,0,0,.22);
+  --kj-sh-hi: 0 8px 24px rgba(0,0,0,.35);
+  --kj-soft: rgba(63,185,143,.14);
+}
+
+/* Header polish */
+header{padding-bottom:14px!important;margin-bottom:16px!important;border-bottom:1px solid var(--ln)!important}
+header h1{font-size:clamp(22px,4vw,27px)!important;font-weight:800!important;letter-spacing:-.025em!important}
+header .eb{font-size:10.5px!important;letter-spacing:.1em!important;font-weight:700!important;text-transform:uppercase;color:var(--mu)}
+
+/* Cohesive Tab Bar / Desktop Left Rail */
+#app .nav{
+  background:var(--cd)!important;
+  border:1px solid var(--ln)!important;
+  border-radius:16px!important;
+  padding:6px!important;
+  box-shadow:var(--kj-sh)!important;
+  gap:4px!important;
+}
+#app .nav button{
+  border-radius:11px!important;
+  font-weight:600!important;
+  transition:background .15s ease,color .15s ease,transform .08s ease!important;
+}
+#app .nav button:hover{background:var(--kj-soft)!important;color:var(--tx)!important}
+#app .nav button.on,#app .nav button[aria-selected="true"],#app .nav button.active{
+  background:var(--kj-soft)!important;
+  color:var(--ac)!important;
+  font-weight:800!important;
+  box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ac) 28%,transparent)!important;
+}
+@media (min-width:900px){
+  #app .nav{
+    padding:10px 8px!important;
+    border-radius:18px!important;
+    position:sticky!important;
+    top:16px!important;
+  }
+  #app .nav button{
+    border-radius:12px!important;
+    padding:10px 13px!important;
+  }
+}
+
+/* Universal Elevated Cards (.sec) across ALL tabs */
+#app .sec{
+  background:var(--cd)!important;
+  border:1px solid var(--ln)!important;
+  border-radius:var(--kj-rad)!important;
+  padding:16px 18px!important;
+  box-shadow:var(--kj-sh)!important;
+  margin-bottom:14px!important;
+}
+#app .sec > h3, #tDs h3, #tMp h3{
+  font-size:15px!important;
+  font-weight:800!important;
+  letter-spacing:-.015em!important;
+  margin:0 0 8px!important;
+}
+
+/* Dashboard (#tDs): KPI Cards + Modern Bar Chart */
+#tDs .kpi{gap:12px!important;margin:12px 0 14px!important}
+#tDs .box{
+  background:var(--cd)!important;
+  border:1px solid var(--ln)!important;
+  border-radius:var(--kj-rad)!important;
+  padding:16px 18px!important;
+  box-shadow:var(--kj-sh)!important;
+  position:relative;
+  overflow:hidden;
+  transition:transform .14s ease,box-shadow .14s ease;
+}
+#tDs .box::before{
+  content:"";
+  position:absolute;left:0;top:0;right:0;height:3px;
+  background:var(--ac);opacity:.78;
+}
+#tDs .box:hover{transform:translateY(-1px);box-shadow:var(--kj-sh-hi)!important}
+#tDs .box .val{
+  font-size:clamp(26px,4.5vw,34px)!important;
+  font-weight:800!important;
+  letter-spacing:-.03em!important;
+  font-variant-numeric:tabular-nums!important;
+  color:var(--tx)!important;
+  line-height:1.1!important;
+}
+#tDs .box .lbl{
+  font-size:11px!important;
+  font-weight:700!important;
+  text-transform:uppercase!important;
+  letter-spacing:.06em!important;
+  color:var(--mu)!important;
+  margin-top:6px!important;
+}
+#dChart{display:flex;flex-direction:column;gap:11px;margin-top:10px}
+#dChart .bar-row{
+  padding:6px 8px;
+  border-radius:11px;
+  transition:background .12s ease;
+}
+#dChart .bar-row:hover{background:var(--kj-soft)}
+#dChart .bar-hd{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:6px}
+#dChart .bar-nm{font-size:13px!important;font-weight:700!important;color:var(--tx)!important;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#dChart .bar-ct{
+  font-size:12px!important;font-weight:800!important;
+  font-variant-numeric:tabular-nums!important;
+  color:var(--ac)!important;
+  background:var(--kj-soft);
+  padding:2px 8px;border-radius:99px;
+}
+#dChart .bar-track{
+  height:9px!important;
+  border-radius:99px!important;
+  background:var(--ln)!important;
+  overflow:hidden!important;
+}
+#dChart .bar-fill{
+  height:100%!important;
+  border-radius:99px!important;
+  background:linear-gradient(90deg,var(--ac),color-mix(in srgb,var(--ac) 72%,#86efac))!important;
+  transition:width .35s cubic-bezier(.22,1,.36,1)!important;
+}
+
+/* Database (#tDb): Estate-first cards with crisp Structure 2 rhythm */
+#listDb{display:flex;flex-direction:column;gap:10px;margin-top:8px}
+#listDb .card, #listDb .item, #listDb .dbCard, #listDb > div:not(#top-db){
+  background:var(--cd)!important;
+  border:1px solid var(--ln)!important;
+  border-radius:var(--kj-rad)!important;
+  box-shadow:var(--kj-sh)!important;
+  padding:14px 16px!important;
+  transition:border-color .14s ease,box-shadow .14s ease!important;
+}
+#listDb .card:hover, #listDb .item:hover, #listDb .dbCard:hover, #listDb > div:not(#top-db):hover{
+  border-color:color-mix(in srgb,var(--ac) 45%,var(--ln))!important;
+  box-shadow:var(--kj-sh-hi)!important;
+}
+
+/* Form Kunjungan (#tKj) & Edit Bottom Sheet (.sc) */
+#formMasuk > p.mu, #scx > p.mu,
+#formMasuk .row p.mu, #scx .row p.mu{
+  font-size:11px!important;
+  font-weight:700!important;
+  text-transform:uppercase!important;
+  letter-spacing:.05em!important;
+  color:var(--mu)!important;
+  margin-bottom:5px!important;
+}
+#formMasuk input:not([type="checkbox"]), #formMasuk textarea,
+#scx input:not([type="checkbox"]), #scx textarea,
+#tDs input, #tDb input, #tHs input, #tMp input{
+  border-radius:11px!important;
+  border:1px solid var(--ln)!important;
+  background:var(--bg)!important;
+  transition:border-color .14s ease,background .14s ease!important;
+}
+#formMasuk input:not([type="checkbox"]):focus, #formMasuk textarea:focus,
+#scx input:not([type="checkbox"]):focus, #scx textarea:focus,
+#tDs input:focus, #tDb input:focus, #tHs input:focus, #tMp input:focus{
+  border-color:var(--ac)!important;
+  background:var(--cd)!important;
+}
+#formMasuk .sec, #scx .sec{
+  border:1px dashed color-mix(in srgb,var(--ac) 40%,var(--ln))!important;
+  background:var(--bg)!important;
+  box-shadow:none!important;
+}
+#formMasuk .chips label, #scx .chips label{
+  border-radius:10px!important;
+  padding:7px 11px!important;
+  font-size:12.5px!important;
+  font-weight:600!important;
+  transition:background .12s ease,border-color .12s ease!important;
+}
+#formMasuk .chips label:has(input:checked), #scx .chips label:has(input:checked){
+  background:var(--kj-soft)!important;
+  border-color:color-mix(in srgb,var(--ac) 50%,var(--ln))!important;
+  color:var(--tx)!important;
+}
+#sheet .sc{
+  border-radius:22px 22px 0 0!important;
+  box-shadow:0 -10px 36px rgba(0,0,0,.22)!important;
+}
+
+/* Map Tab (#tMp) */
+#tMp .mpTtl{font-size:18px!important;font-weight:800!important;letter-spacing:-.02em!important}
+#tMp .mpMap{
+  border-radius:var(--kj-rad)!important;
+  border:1px solid var(--ln)!important;
+  overflow:hidden!important;
+  box-shadow:var(--kj-sh)!important;
+}
+#tMp .mpRes{
+  background:var(--cd)!important;
+  border:1px solid var(--ln)!important;
+  border-radius:var(--kj-rad)!important;
+  padding:14px 16px!important;
+  box-shadow:var(--kj-sh)!important;
+}
+#tMp .mpLeg span, #tMp .mpLegend span{
+  padding:4px 10px;
+  border-radius:99px;
+  background:var(--bg);
+  border:1px solid var(--ln);
+  font-size:11.5px;
+  font-weight:600;
+}
+
+/* Pagination (#pgDb, #pgHs) */
+#pgDb, #pgHs{
+  display:flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  gap:10px!important;
+  margin:14px 0 6px!important;
+}
+#pgDb button, #pgHs button{
+  border-radius:11px!important;
+  padding:8px 13px!important;
+  font-weight:700!important;
+  border:1px solid var(--ln)!important;
+  background:var(--cd)!important;
+  box-shadow:var(--kj-sh)!important;
+}
+#pgDb button:hover:not(:disabled), #pgHs button:hover:not(:disabled){
+  border-color:var(--ac)!important;
+  color:var(--ac)!important;
+}
+
+/* Primary Buttons (.b.pr) & Icon Buttons (.ib) */
+#app .b.pr, #gate .b.pr{
+  border-radius:12px!important;
+  font-weight:800!important;
+  letter-spacing:.01em;
+  box-shadow:0 3px 10px color-mix(in srgb,var(--ac) 28%,transparent)!important;
+}
+#app .ib{
+  border-radius:11px!important;
+  transition:border-color .13s ease,background .13s ease!important;
+}
+#app .ib:hover{
+  border-color:color-mix(in srgb,var(--ac) 48%,var(--ln))!important;
+  background:var(--kj-soft)!important;
+}
 </style>
 </head><body>
 <div class="w">
