@@ -2162,7 +2162,7 @@ function bindEvents(){
  document.getElementById('pvModal').addEventListener('click',function(e){if(e.target.id==='pvModal')closePreview()});
  document.getElementById('pvTabs').addEventListener('click',function(e){var b=e.target.closest('[data-pvt]');if(!b)return;PV_TAB=Number(b.dataset.pvt)||0;renderPreview()});
  document.getElementById('pvBody').addEventListener('click',function(e){if(e.target.id==='pvPgPrev'&&PV_TBL_PAGE>1){PV_TBL_PAGE--;renderPreview()}else if(e.target.id==='pvPgNext'){PV_TBL_PAGE++;renderPreview()}});
- document.getElementById('tbl').addEventListener('click',function(e){var tr=e.target.closest('tr.deptRow[data-dept]');if(!tr)return;DEPT_FILT=[tr.dataset.dept];PROD_PAGE=1;if(TAB==='cmp'){CMP_DIM='prod';}else{TAB='prod';if(SORT_BY==='pct')SORT_BY='val';}refresh();});
+ document.getElementById('tbl').addEventListener('click',function(e){var tr=e.target.closest('tr.deptRow[data-dept]');if(!tr)return;if(window.__srAllowDeptDrill){window.__srAllowDeptDrill=false;DEPT_FILT=[tr.dataset.dept];PROD_PAGE=1;if(TAB==='cmp'){CMP_DIM='prod';}else{TAB='prod';if(SORT_BY==='pct')SORT_BY='val';}refresh();return;}if(typeof window.__srOpenDeptInsp==='function'){window.__srOpenDeptInsp(tr.dataset.dept,tr);return;}});
  document.getElementById('sum').addEventListener('click',function(e){if(!e.target.closest('#viewDeptProdBtn'))return;PROD_PAGE=1;if(TAB==='cmp'){CMP_DIM='prod';}else{TAB='prod';if(SORT_BY==='pct')SORT_BY='val';}refresh();});
  document.getElementById('pager').addEventListener('click',function(e){if(e.target.id==='pgPrev'&&PROD_PAGE>1){PROD_PAGE--;renderBody();}else if(e.target.id==='pgNext'){PROD_PAGE++;renderBody();}});
 }
@@ -2409,16 +2409,32 @@ if(DEMO||((!TK||!API)&&isSandboxPreview)){
     var map = {};
     buckets.forEach(function(b){ map[b.mk] = b; });
 
+    var isDeptTab = (typeof TAB === 'string' && (TAB === 'dept' || (TAB === 'cmp' && typeof CMP_DIM === 'string' && CMP_DIM === 'dept')));
+    var titleKey = String(item.title || '').trim().toUpperCase();
+    var artKey = String(item.sub || '').trim().toUpperCase();
+    var hasMatch = false;
+    var hasDeptVals = false;
+
+    if (isDeptTab && typeof LIVE === 'object' && LIVE && LIVE.yrDept && typeof LIVE.yrDept === 'object') {
+      Object.keys(LIVE.yrDept).forEach(function(mk){
+        var b = map[mk]; if (!b) return;
+        var dm = LIVE.yrDept[mk] || {};
+        Object.keys(dm).forEach(function(dk){
+          if (String(dk || '').trim().toUpperCase() === titleKey) {
+            var v = Number(dm[dk]) || 0;
+            b.val += v;
+            if (v > 0) { hasMatch = true; hasDeptVals = true; }
+          }
+        });
+      });
+    }
+
     var yp = (typeof LIVE === 'object' && LIVE && Array.isArray(LIVE.yrProd) && LIVE.yrProd.length) ? LIVE.yrProd : null;
     if (!yp && typeof cacheGetStale === 'function' && typeof MON === 'string') {
       var pc = cacheGetStale('prod|' + MON + '|') || cacheGetStale('prod|' + yr + '-ALL|');
       if (pc && pc.data && Array.isArray(pc.data.yrProd) && pc.data.yrProd.length) yp = pc.data.yrProd;
     }
-    var hasMatch = false;
     if (yp) {
-      var artKey = String(item.sub || '').trim().toUpperCase();
-      var titleKey = String(item.title || '').trim().toUpperCase();
-      var isDeptTab = (typeof TAB === 'string' && (TAB === 'dept' || (TAB === 'cmp' && typeof CMP_DIM === 'string' && CMP_DIM === 'dept')));
       yp.forEach(function(x){
         var b = map[x.m];
         if (!b) return;
@@ -2435,7 +2451,7 @@ if(DEMO||((!TK||!API)&&isSandboxPreview)){
           }
         }
         if (matched) {
-          b.val += (Number(x.a) || 0);
+          if (!hasDeptVals) b.val += (Number(x.a) || 0);
           b.qty += (Number(x.q) || 0);
           if (b.val > 0 || b.qty > 0) hasMatch = true;
         }
@@ -2556,7 +2572,10 @@ if(DEMO||((!TK||!API)&&isSandboxPreview)){
             rowsHtml +
             '<tr><td><b>TOTAL</b></td><td class="r"><b>' + sumQty.toLocaleString(en ? 'en-US' : 'id-ID') + '</b></td><td class="r"><b>' + fmtRp(sumVal) + '</b></td></tr>' +
           '</tbody></table>' +
-        '</div>'
+        '</div>' +
+        ((typeof TAB === 'string' && (TAB === 'dept' || (TAB === 'cmp' && typeof CMP_DIM === 'string' && CMP_DIM === 'dept')))
+          ? '<button type="button" id="srInspGoDept" data-dept="' + escHtml(item.title) + '" style="width:100%;border:0;background:var(--ac);color:#fff;padding:10px 14px;border-radius:12px;font:inherit;font-size:13px;font-weight:700;cursor:pointer">' + (en ? 'View products in ' : 'Lihat produk ') + escHtml(item.title) + ' ›</button>'
+          : '')
       :
         '<div class="srInspNote">' + (en ? 'Monthly breakdown data is not loaded yet for this department. Open the Product tab once to load yearly data.' : 'Data rincian bulanan belum dimuat untuk departemen ini. Buka tab Produk sekali untuk memuat data tahunan.') +
         ((typeof TAB === 'string' && TAB === 'dept') ? '<div style="margin-top:10px"><button type="button" id="srInspGoDept" data-dept="' + escHtml(item.title) + '" style="border:0;background:var(--ac);color:#fff;padding:7px 12px;border-radius:9px;font:inherit;font-size:12px;font-weight:700;cursor:pointer">' + (en ? 'View products in ' : 'Lihat produk ') + escHtml(item.title) + '</button></div>' : '') +
@@ -2584,11 +2603,12 @@ if(DEMO||((!TK||!API)&&isSandboxPreview)){
         var dn = viewDeptBtn.dataset.dept;
         closeInsp();
         var row = document.querySelector('#tbl tr.deptRow[data-dept="' + dn.replace(/"/g,'\"') + '"]');
-        if (row) row.click();
+        if (row) { window.__srAllowDeptDrill = true; row.click(); }
       });
     }
   }
 
+  var deptFetchBusy = false;
   function openInspector(item, total){
     if (!item) return;
     document.querySelectorAll('#tbl tbody tr.srSelRow').forEach(function(r){ r.classList.remove('srSelRow'); });
@@ -2596,7 +2616,29 @@ if(DEMO||((!TK||!API)&&isSandboxPreview)){
     renderInspectorContent(item, total);
     back.classList.add('open');
     insp.classList.add('open');
+    var isDeptTab = (typeof TAB === 'string' && (TAB === 'dept' || (TAB === 'cmp' && typeof CMP_DIM === 'string' && CMP_DIM === 'dept')));
+    if (isDeptTab && !getMonthlyForItem(item).hasMatch && !deptFetchBusy && typeof callApi === 'function' && !DEMO && TK && API) {
+      deptFetchBusy = true;
+      var noteEl = insp.querySelector('.srInspNote');
+      if (noteEl) noteEl.innerHTML = '<span class="spn" style="margin-right:6px"></span>' + (isEn() ? 'Loading monthly data for ' : 'Memuat data bulanan untuk ') + escHtml(item.title) + '…';
+      var yr = (typeof MON === 'string' && /^\d{4}/.test(MON)) ? MON.slice(0, 4) : String(new Date().getFullYear());
+      var pk = 'prod|' + yr + '-ALL|';
+      callApi('laporanSales', [TK, { month: yr + '-ALL', dim: 'prod', cmp: 'ly' }]).then(function(r){
+        deptFetchBusy = false;
+        if (r && !r.error) {
+          if (typeof cacheSet === 'function') cacheSet(pk, r);
+          if (insp.classList.contains('open')) renderInspectorContent(item, total);
+        }
+      }).catch(function(){ deptFetchBusy = false; });
+    }
   }
+  window.__srOpenDeptInsp = function(deptName, trEl){
+    var items = getRowsData();
+    var total = items.reduce(function(s, x){ return s + x.val; }, 0);
+    var hit = items.find(function(x){ return String(x.title || '').trim().toUpperCase() === String(deptName || '').trim().toUpperCase(); });
+    if (!hit) hit = { title: deptName, sub: '', dept: '', val: 0, qty: 0, tr: trEl };
+    openInspector(hit, total);
+  };
 
   function buildDonutHtml(top, total, pal){
     var r = 42, circ = 2 * Math.PI * r, offset = 0;
