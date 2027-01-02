@@ -60,7 +60,7 @@ select.p{font:inherit;font-size:12px;cursor:pointer;background:var(--cd)}select.
 .pf select{flex:1 1 140px;min-width:0}
 .pt{font-size:12.5px}.pt th,.pt td{padding:8px 6px}.pt th:first-child,.pt td:first-child{width:20px;padding-left:10px;color:var(--mu)}.pt td.pn{white-space:normal;word-break:break-word}.pt td.r{white-space:nowrap}
 .ic{margin-left:auto;padding:8px;line-height:0}.ic svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
-#st{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,.5);display:flex;justify-content:center;align-items:flex-start;padding:16px;overflow:auto;z-index:50}
+#st{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,.5);display:flex;justify-content:center;align-items:flex-start;padding:16px 16px calc(28px + env(safe-area-inset-bottom,0px));overflow:auto;z-index:120}
 .sc{width:100%;max-width:520px;background:var(--bg);border:1px solid var(--ln);border-radius:16px;padding:16px}#ssr input{width:100%}.sh{font-size:12px;color:var(--mu);margin:16px 0 6px;text-transform:uppercase;letter-spacing:.06em}
 html.chk #lg{display:none}html.chk body::before{content:"Memuat…";display:block;text-align:center;color:var(--mu);padding-top:40vh}
 .pw{position:relative}.pw input{width:100%;padding-right:44px}.eye{position:absolute;right:4px;top:50%;transform:translateY(-50%);border:0;background:none;color:var(--mu);padding:8px;line-height:0;cursor:pointer}.eye svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
@@ -405,7 +405,8 @@ html body .chip{margin:0 0 0 8px !important}
 <style id="noTapFlashCss">
 *,*::before,*::after{-webkit-tap-highlight-color:transparent!important}
 button,a,label,input,select,summary,[role="button"],[role="option"],[tabindex]{-webkit-tap-highlight-color:transparent!important;outline:none}
-button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--ac,#4F5D56);outline-offset:2px}
+input:focus,input:focus-visible,textarea:focus,textarea:focus-visible{outline:none!important}
+button:focus-visible,a:focus-visible{outline:2px solid var(--ac,#4F5D56);outline-offset:2px}
 </style>
 </head><body>
 <div id="lg"><div class="lhero"><div id="lgl"></div><h1>Dashboard Monitoring</h1><p>Pantau pesanan, omset, dan aktivitas sales dalam satu tempat.</p></div><div class="lc"><h2>Masuk</h2><p class="mu">Gunakan akun yang diberikan Admin.</p><label class="lbl" for="lu">Nama pengguna</label><input id="lu" autocomplete="username" autocapitalize="none"><label class="lbl" for="lp">Kata sandi</label><div class="pw"><input id="lp" type="password" autocomplete="current-password"><button type="button" class="eye" onclick="eye('lp',this)" aria-label="Lihat password"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg></button></div><button class="b pr" id="lb" style="margin-top:14px">Masuk</button><p class="mu" id="lm"></p><div id="ap" class="fm" hidden><p class="mu">Masukkan alamat API (URL Web App Apps Script, berakhiran /exec):</p><input id="au" placeholder="Alamat API" autocapitalize="none"><button class="b" onclick="saveApi()">Simpan alamat</button></div><button class="b" id="inst" hidden onclick="instApp()">Pasang aplikasi di HP</button><span class="lsw lsw-l"><button data-l="id" onclick="setLang('id')">ID</button><button data-l="en" onclick="setLang('en')">EN</button></span></div><div class="lfoot">Scandia Lifestyle &amp; Home</div></div>
