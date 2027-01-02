@@ -438,11 +438,90 @@ const bm=(k,j)=>BASE.filter(x=>x.j===j&&x.y===k.slice(0,4)&&x.m===+k.slice(5,7))
 const lyv=k=>(DT[k]&&DT[k].omset)||bm(k,'OMSET')||bm(k,'DO');
 function lyTxt(k,c){if(sp||!c)return '';const pk=(+k.slice(0,4)-1)+k.slice(4),p=lyv(pk);if(!p)return '';return ` <span class="${c>=p?'up':'dn'}">${c>=p?'▲':'▼'} ${Math.abs((c-p)/p*100).toFixed(0)}% vs ${MN[+k.slice(5,7)-1]} ${pk.slice(0,4)}</span>`}
 function ysel(){const ys=[...new Set([YR,...BASE.map(x=>x.y)])].sort().reverse();return `<select class="b" onchange="hy=this.value;draw()">${ys.map(y=>`<option value="${y}" ${y==(hy||YR)?'selected':''}>${y==YR?(LANG=='en'?'Year ':'Tahun ')+y+(LANG=='en'?' (active)':' (aktif)'):(LANG=='en'?'Archive ':'Arsip ')+y}</option>`).join('')}</select>`}
+function salesRankHistHtml(y, R0){
+  var ys=String(y), isEn=LANG=='en';
+  var nf=function(n){return Math.round(n).toLocaleString(isEn?'en-US':'id-ID')};
+  var msR=[...new Set((RACE||[]).filter(function(r){return String(r.bulan||'').slice(0,4)===ys}).map(function(r){return r.bulan}))].sort();
+  var spoMap={}, hasSpo=false;
+  R0.filter(function(x){return x.j==='SALES_SPO'}).forEach(function(x){
+    var k=String(x.n||'').trim().toUpperCase();
+    spoMap[k]=(spoMap[k]||0)+(Number(x.v)||0)/TX;
+    if(x.v>0) hasSpo=true;
+  });
+  if(!hasSpo && typeof L!=='undefined' && Array.isArray(L)){
+    L.forEach(function(x){
+      if(String(x.d||'').slice(0,4)===ys && x.sa){
+        var k=String(x.sa).trim().toUpperCase();
+        spoMap[k]=(spoMap[k]||0)+(Number(x.a)||0)/TX;
+        hasSpo=true;
+      }
+    });
+  }
+  var baseSales={};
+  R0.filter(function(x){return x.j==='SALES'}).forEach(function(x){
+    baseSales[x.n]=(baseSales[x.n]||0)+(Number(x.v)||0)/TX;
+  });
+  var rows=[];
+  if(msR.length){
+    var names={};
+    RACE.forEach(function(r){
+      if(String(r.bulan||'').slice(0,4)!==ys) return;
+      var o=names[r.nama]||(names[r.nama]={nama:r.nama,app:'',pen:0,tg:0});
+      if(!o.app&&r.app) o.app=r.app;
+      o.pen+=(Number(r.pencapaian)||0);
+      o.tg+=(Number(r.target)||0);
+    });
+    rows=Object.keys(names).map(function(n){
+      var o=names[n], ak=String(o.app||'').trim().toUpperCase();
+      var spoVal=(hasSpo && ak)?(spoMap[ak]||0):0;
+      var penVal=o.pen||0;
+      return {nama:o.nama, app:o.app, pen:penVal, spo:spoVal, tg:o.tg||0, linked:!!(hasSpo && ak)};
+    }).filter(function(r){return r.pen>0||r.spo>0});
+  } else {
+    rows=Object.keys(baseSales).map(function(n){
+      var k=String(n).trim().toUpperCase();
+      var penVal=baseSales[n]||0;
+      var spoVal=hasSpo?(spoMap[k]||0):penVal;
+      return {nama:n, app:n, pen:penVal, spo:spoVal, tg:0, linked:hasSpo};
+    }).filter(function(r){return r.pen>0});
+  }
+  if(sp) rows=rows.filter(function(r){return String(r.app||r.nama).toUpperCase()===String(sp).toUpperCase()});
+  if(!rows.length) return '';
+  rows.sort(function(x,y){return y.pen-x.pen||(x.nama<y.nama?-1:1)});
+  var anyTg=rows.some(function(r){return r.tg>0});
+  var scale=Math.max.apply(null,rows.map(function(r){return Math.max(r.pen,r.tg||0)}))||1;
+  var showLegend=rows.some(function(r){return r.linked});
+  var items=rows.map(function(r){
+    var spo=r.linked?Math.min(r.spo,r.pen):r.pen;
+    var cnc=r.linked?Math.max(r.pen-r.spo,0):0;
+    var pct=r.tg?Math.round(r.pen/r.tg*100):null;
+    var det=r.linked
+      ? ('SPO '+nf(spo)+' · CNC '+nf(cnc)+' · '+nf(r.pen)+(r.tg?' / '+nf(r.tg):''))
+      : (nf(r.pen)+(r.tg?' / '+nf(r.tg):''));
+    return '<div style="margin:12px 0">'
+      +'<div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:4px">'
+      +'<b style="font-size:14px;line-height:1.25">'+E(r.nama)+'</b>'
+      +(pct!=null?'<span style="font-size:13px;font-weight:500;color:var(--tx);white-space:nowrap">'+pct+'%</span>':'')
+      +'</div>'
+      +'<div style="display:flex;height:14px;border-radius:99px;overflow:hidden;background:color-mix(in srgb,var(--tx) 8%,transparent);margin:4px 0">'
+      +'<i title="SPO" style="display:block;width:'+(spo/scale*100)+'%;background:var(--ac)"></i>'
+      +(cnc>0?'<i title="CNC" style="display:block;width:'+(cnc/scale*100)+'%;background:#b45309"></i>':'')
+      +'</div>'
+      +'<div class="mu" style="font-size:12px;line-height:1.35;word-break:break-word">'+det+'</div>'
+      +'</div>';
+  }).join('');
+  var judul=msR.length
+    ? (isEn?('Sales Ranking — '+mname(msR[0])+' – '+mname(msR[msR.length-1])):('Peringkat Sales — '+mname(msR[0])+' – '+mname(msR[msR.length-1])))
+    : (isEn?('Sales Ranking — '+ys):('Peringkat Sales — '+ys));
+  var sub=isEn?'(include tax)':'(termasuk pajak)';
+  var leg=showLegend?'<div class="mu" style="font-size:12px;margin:2px 0 10px"><span style="color:var(--ac)">■</span> SPO &nbsp; <span style="color:#b45309">■</span> CNC</div>':'';
+  return '<div class="c"><h3>'+judul+' <small class="mu" style="font-weight:400">'+sub+'</small></h3>'+leg+items+'</div>';
+}
 function histBase(y){const R0=BASE.filter(x=>x.y===y),tot=j=>R0.filter(x=>x.j===j).reduce((s,x)=>s+x.v,0),grp=j=>{const o={};R0.filter(x=>x.j===j).forEach(x=>o[x.n]=(o[x.n]||0)+x.v);return o},
 mon={};R0.filter(x=>x.j==='OMSET'||x.j==='DO').forEach(x=>{const cur=mon[x.m];if(!cur||x.j==='OMSET')mon[x.m]=x.v});
 const mb={};Object.keys(mon).sort((a,b)=>a-b).forEach(m=>mb[MN[m-1]]=mon[m]);
 const om=tot('OMSET'),dt=tot('DO'),cn=om?Math.max(om-dt/TX,0):tot('CNC'),spo=R0.filter(x=>x.j==='DO').reduce((s,x)=>s+x.s,0);
-return `<div class="c"><small class="mu">${LANG=='en'?'Archive':'Arsip'} ${y}</small><div class="big">${R(om||dt)}</div><p class="mu">SPO sales: ${spo} SPO (${J(dt/TX)})${cn?' · CNC: '+J(cn):''}</p></div>`+`<div class="c"><h3>${LANG=='en'?'Sales by month':'Penjualan per bulan'} ${y}</h3>${bars(mb)}</div>`+`<div class="c"><h3>${LANG=='en'?'Sales by department':'Penjualan per department'} ${y}</h3>${bars(grp('DEPT'))}</div>`+`<div class="c"><h3>${LANG=='en'?'Sales by Sales Person':'Penjualan per Sales Person'} ${y}</h3>${bars(sc(grp('SALES')))}</div>`+`<div class="c"><h3>${LANG=='en'?'Sales by City':'Penjualan per Kota'} ${y}</h3>${bars(sc(grp('KOTA')))}</div>`+`<div class="c"><h3>${LANG=='en'?'Sales by District':'Penjualan per Kecamatan'} ${y}</h3>${bars(sc(grp('KEC')))}</div>`}
+return `<div class="c"><small class="mu">${LANG=='en'?'Archive':'Arsip'} ${y}</small><div class="big">${R(om||dt)}</div><p class="mu">SPO sales: ${spo} SPO (${J(dt/TX)})${cn?' · CNC: '+J(cn):''}</p></div>`+`<div class="c"><h3>${LANG=='en'?'Sales by month':'Penjualan per bulan'} ${y}</h3>${bars(mb)}</div>`+`<div class="c"><h3>${LANG=='en'?'Sales by department':'Penjualan per department'} ${y}</h3>${bars(grp('DEPT'))}</div>`+salesRankHistHtml(y,R0)+`<div class="c"><h3>${LANG=='en'?'Sales by City':'Penjualan per Kota'} ${y}</h3>${bars(sc(grp('KOTA')))}</div>`+`<div class="c"><h3>${LANG=='en'?'Sales by District':'Penjualan per Kecamatan'} ${y}</h3>${bars(sc(grp('KEC')))}</div>`}
 
 const $=s=>document.querySelector(s);
 const E=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
