@@ -448,7 +448,8 @@ function salesRankHistHtml(y, R0){
     spoMap[k]=(spoMap[k]||0)+(Number(x.v)||0)/TX;
     if(x.v>0) hasSpo=true;
   });
-  if(!hasSpo && typeof L!=='undefined' && Array.isArray(L)){
+  // Hanya gunakan data order aktif (L) jika tahun masih aktif; untuk tahun arsip (sudah Tutup Tahun), L hanya berisi sisa order belum terkirim
+  if(!hasSpo && ys===String(YR) && typeof L!=='undefined' && Array.isArray(L)){
     L.forEach(function(x){
       if(String(x.d||'').slice(0,4)===ys && x.sa){
         var k=String(x.sa).trim().toUpperCase();
