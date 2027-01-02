@@ -563,7 +563,8 @@ var RACE=[];
 var PRM_ALL=false;
 function raceHtml(bulan){
   var all=bulan==='all';
-  var ms=all?months().filter(function(x){return x.slice(0,4)===cm().slice(0,4)&&x<=cm()}):[bulan];
+  var allMs=months(),curM=cm(),refM=allMs.some(function(x){return x.slice(0,4)===curM.slice(0,4)})?curM:(allMs[allMs.length-1]||curM),refY=refM.slice(0,4);
+  var ms=all?allMs.filter(function(x){return x.slice(0,4)===refY&&x<=refM}):[bulan];
   if(!ms.length) return '';
   var sa={}; ms.forEach(function(m){ sa[m]=agg(inM(m)).sa; });
   var names={};
@@ -596,7 +597,7 @@ function raceHtml(bulan){
     +'<div class="mu" style="font-size:12px"><span style="color:var(--ac)">■</span> SPO &nbsp; <span style="color:#b45309">■</span> CNC</div>'
     +items+'</div>';
 }
-function dash(){const ms=months(),k=dm||cm(),cur0=cm(),bs=(k=='all')?cur0:k,yy=bs.slice(0,4),ms0=months().filter(x=>x.slice(0,4)===yy&&x<=bs);AVGB={v:ms0.length?ms0.reduce((s,x)=>s+tv(x),0)/ms0.length:0,l:'Rata-rata per bulan · s/d '+mname(bs)};A=k=='all',l=inM(A?'':k),a=agg(l),all=agg(inM('')),i=ms.indexOf(k),D=sp||A?{}:DT[k]||{},act=ms.filter(x=>tv(x)>0),
+function dash(){const ms=months(),k=dm||cm(),cur0=cm(),bs=(k=='all')?(ms.some(x=>x.slice(0,4)===cur0.slice(0,4))?cur0:(ms[ms.length-1]||cur0)):k,yy=bs.slice(0,4),ms0=months().filter(x=>x.slice(0,4)===yy&&x<=bs);AVGB={v:ms0.length?ms0.reduce((s,x)=>s+tv(x),0)/ms0.length:0,l:'Rata-rata per bulan · s/d '+mname(bs)};A=k=='all',l=inM(A?'':k),a=agg(l),all=agg(inM('')),i=ms.indexOf(k),D=sp||A?{}:DT[k]||{},act=ms.filter(x=>tv(x)>0),
 tot=act.reduce((s,x)=>s+tv(x),0),p=!A&&i>0?tv(ms[i-1]):0,c=A?tot:tv(k),ca=cncAll(),cn=A?ca:cnc(k);
 const dl=p&&c?`<span class="${c>=p?'up':'dn'}">${c>=p?'▲':'▼'} ${Math.abs((c-p)/p*100).toFixed(0)}% vs ${MN[+ms[i-1].slice(5)-1]}</span>`:'';
 const sn=m=>MN[+m.slice(5)-1].slice(0,3),per=act.length?sn(act[0])+(act.length>1?' – '+sn(act[act.length-1]):'')+' '+act[act.length-1].slice(0,4):'-',cx=v=>v==null?'':' · CNC: '+J(v);
